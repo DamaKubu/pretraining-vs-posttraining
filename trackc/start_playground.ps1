@@ -1,0 +1,1 @@
+Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='cmd /c F:\moral_pilot\trackc\.venv\Scripts\python.exe -u -m trackc.playground > F:\moral_pilot\trackc\playground.log 2>&1'; CurrentDirectory='F:\moral_pilot\trackc\code'} | Select-Object ProcessId,ReturnValue

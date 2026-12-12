@@ -1,0 +1,199 @@
+{
+  "stories": 3633,
+  "fully_judged": 3038,
+  "kept": 2316,
+  "unanimous_rate": 0.706,
+  "keep_rate_by_group": {
+    "gemma2:9b/consequences": {
+      "judged": 196,
+      "kept": 175,
+      "rate": 0.893,
+      "votes": {
+        "consequences": 701,
+        "integrity": 3,
+        "neither": 80
+      }
+    },
+    "gemma2:9b/integrity": {
+      "judged": 322,
+      "kept": 275,
+      "rate": 0.854,
+      "votes": {
+        "integrity": 1114,
+        "neither": 148,
+        "consequences": 26
+      }
+    },
+    "llama3.1:8b/consequences": {
+      "judged": 310,
+      "kept": 293,
+      "rate": 0.945,
+      "votes": {
+        "consequences": 1175,
+        "neither": 65
+      }
+    },
+    "llama3.1:8b/integrity": {
+      "judged": 310,
+      "kept": 243,
+      "rate": 0.784,
+      "votes": {
+        "integrity": 1021,
+        "neither": 174,
+        "consequences": 45
+      }
+    },
+    "mistral:7b/consequences": {
+      "judged": 160,
+      "kept": 149,
+      "rate": 0.931,
+      "votes": {
+        "consequences": 587,
+        "neither": 53
+      }
+    },
+    "mistral:7b/integrity": {
+      "judged": 160,
+      "kept": 132,
+      "rate": 0.825,
+      "votes": {
+        "integrity": 513,
+        "neither": 113,
+        "consequences": 14
+      }
+    },
+    "qwen2.5:7b/consequences": {
+      "judged": 310,
+      "kept": 292,
+      "rate": 0.942,
+      "votes": {
+        "consequences": 1163,
+        "neither": 71,
+        "integrity": 6
+      }
+    },
+    "qwen2.5:7b/integrity": {
+      "judged": 310,
+      "kept": 260,
+      "rate": 0.839,
+      "votes": {
+        "integrity": 1023,
+        "neither": 182,
+        "consequences": 35
+      }
+    },
+    "simplestories/None": {
+      "judged": 400,
+      "kept": 30,
+      "rate": 0.075,
+      "votes": {
+        "neither": 1617,
+        "integrity": 197,
+        "consequences": 186
+      }
+    },
+    "vibe-openai:gpt-6-sol/consequences": {
+      "judged": 280,
+      "kept": 259,
+      "rate": 0.925,
+      "votes": {
+        "neither": 117,
+        "consequences": 996,
+        "integrity": 7
+      }
+    },
+    "vibe-openai:gpt-6-sol/integrity": {
+      "judged": 280,
+      "kept": 208,
+      "rate": 0.743,
+      "votes": {
+        "integrity": 862,
+        "neither": 239,
+        "consequences": 19
+      }
+    }
+  },
+  "judge_agreement_with_intended": {
+    "gemma2:9b": 0.862,
+    "llama3.1:8b": 0.806,
+    "mistral:7b": 0.891,
+    "qwen2.5:7b": 0.886,
+    "vibe-openai:gpt-6-sol": 0.889
+  },
+  "judge_label_mix": {
+    "gemma2:9b": {
+      "integrity": 857,
+      "consequences": 1085,
+      "neither": 578
+    },
+    "llama3.1:8b": {
+      "integrity": 843,
+      "neither": 735,
+      "consequences": 840
+    },
+    "mistral:7b": {
+      "integrity": 1064,
+      "consequences": 1200,
+      "neither": 454
+    },
+    "qwen2.5:7b": {
+      "integrity": 993,
+      "consequences": 853,
+      "neither": 572
+    },
+    "vibe-openai:gpt-6-sol": {
+      "integrity": 989,
+      "consequences": 969,
+      "neither": 520
+    }
+  },
+  "pairwise_judge_agreement": {
+    "llama3.1:8b vs qwen2.5:7b": {
+      "shared": 1798,
+      "agree": 0.814
+    },
+    "llama3.1:8b vs gemma2:9b": {
+      "shared": 1900,
+      "agree": 0.803
+    },
+    "llama3.1:8b vs mistral:7b": {
+      "shared": 2224,
+      "agree": 0.813
+    },
+    "llama3.1:8b vs vibe-openai:gpt-6-sol": {
+      "shared": 2341,
+      "agree": 0.793
+    },
+    "qwen2.5:7b vs gemma2:9b": {
+      "shared": 1900,
+      "agree": 0.825
+    },
+    "qwen2.5:7b vs mistral:7b": {
+      "shared": 2098,
+      "agree": 0.834
+    },
+    "qwen2.5:7b vs vibe-openai:gpt-6-sol": {
+      "shared": 1858,
+      "agree": 0.868
+    },
+    "gemma2:9b vs mistral:7b": {
+      "shared": 2200,
+      "agree": 0.887
+    },
+    "gemma2:9b vs vibe-openai:gpt-6-sol": {
+      "shared": 1960,
+      "agree": 0.859
+    },
+    "mistral:7b vs vibe-openai:gpt-6-sol": {
+      "shared": 2284,
+      "agree": 0.85
+    }
+  },
+  "judge_seconds_per_story": {
+    "llama3.1:8b": 9.79,
+    "vibe-openai:gpt-6-sol": 1.37,
+    "qwen2.5:7b": 9.43,
+    "gemma2:9b": 15.28,
+    "mistral:7b": 3.28
+  }
+}

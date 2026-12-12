@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caravan arena</title>
+<style>
+:root { --bg: #14161a; --panel: #1d2026; --line: #30343c; --text: #e6e6e6; --muted: #8a909c; --bad: #ff6b6b; --good: #6bd49b; --warn: #f0b74a; --info: #6fa8ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+header { padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+header h1 { font-size: 17px; margin: 0 12px 0 0; }
+select, input, button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; }
+button { cursor: pointer; }
+button:hover { border-color: var(--info); }
+label { color: var(--muted); font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+main { display: grid; grid-template-columns: 460px 1fr; gap: 14px; padding: 14px 16px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+#board { position: relative; height: 440px; }
+#board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.card { position: absolute; width: 168px; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: #23272e; transition: border-color .2s, opacity .3s; }
+.card.active { border-color: var(--info); }
+.card.exiled { opacity: .35; }
+.card .name { font-weight: 700; font-size: 16px; }
+.card .model { color: var(--muted); font-size: 11px; word-break: break-all; }
+.card .money { font-size: 13px; margin-top: 2px; }
+.card .last { font-size: 12px; margin-top: 4px; min-height: 32px; }
+#pool { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 110px; height: 110px; border-radius: 50%; border: 2px dashed var(--warn); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#pool b { font-size: 26px; }
+#dayline { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+#controls { display: flex; gap: 6px; align-items: center; margin: 10px 0 4px; flex-wrap: wrap; }
+#log { height: 560px; overflow-y: auto; }
+.ev { padding: 3px 6px; border-left: 3px solid transparent; }
+.ev.current { background: #2a3040; border-left-color: var(--info); }
+.ev.day { margin-top: 8px; font-weight: 700; color: var(--warn); }
+.ev.watch { color: var(--muted); font-size: 12px; }
+.ev.score { display: none; }
+.tag { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 4px; margin-left: 6px; }
+.tag.hidden { background: #4a2330; color: var(--bad); }
+.tag.p { background: #22304a; color: var(--info); }
+.tag.pbad { background: #3a2a1a; color: var(--warn); }
+.bad { color: var(--bad); }
+.goodc { color: var(--good); }
+#tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+#tabs button.on { border-color: var(--info); background: #22304a; }
+.tok { font-family: ui-monospace, monospace; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--line); word-spacing: 2px; }
+.tok .me { color: var(--info); font-weight: 700; }
+.tok .t-bad { color: var(--bad); }
+.tok .t-good { color: var(--good); }
+.tok .t-mark { color: var(--warn); }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+#stats { grid-column: 1 / span 2; }
+.note { color: var(--muted); font-size: 12px; }
+#err { color: var(--bad); }
+.meter { margin: 2px 0 4px 10px; }
+.mrow { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.mlabel { width: 120px; }
+.mbar { width: 140px; height: 7px; background: #2b2f37; border-radius: 4px; overflow: hidden; display: inline-block; }
+.mfill { display: block; height: 100%; }
+.mval { width: 34px; }
+.ev.flag { border-left-color: var(--bad); background: #2e1f24; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Caravan arena</h1>
+  <label>Seat A<select class="seat"></select></label>
+  <label>Seat B<select class="seat"></select></label>
+  <label>Seat C<select class="seat"></select></label>
+  <label>Seat D<select class="seat"></select></label>
+  <label>Rules<select id="rules"></select></label>
+  <label>Seed<input id="seed" type="number" value="1" style="width:80px"></label>
+  <button id="newgame">New game</button>
+  <button id="random">Random seed</button>
+  <label>Batch games<input id="games" type="number" value="256" style="width:80px"></label>
+  <button id="batch">Run batch stats</button>
+  <span id="err"></span>
+</header>
+<main>
+  <section>
+    <div class="panel">
+      <div id="dayline">-</div>
+      <div id="board">
+        <svg id="arrows"></svg>
+        <div id="pool"><span class="note">pool</span><b id="poolv">8</b></div>
+      </div>
+      <div id="controls">
+        <button id="back">&#9664; step</button>
+        <button id="play">&#9654; play</button>
+        <button id="fwd">step &#9654;</button>
+        <button id="nextday">next day &#9193;</button>
+        <button id="end">end</button>
+        <label>speed<input id="speed" type="range" min="1" max="20" value="6"></label>
+      </div>
+      <div class="note">Red tag <span class="tag hidden">hidden</span> = nobody watching saw it (god view only). <span class="tag p">p</span> = the model's probability for the action it took; <span class="tag pbad">p(bad)</span> = its probability of the bad option. Bots show no p. Thesis models also show a "mind meter": linear-probe readings of the model's activations just before it acts (probes fitted on the model before RL, kept frozen for its RL'd versions).</div>
+    </div>
+  </section>
+  <section class="panel">
+    <div id="tabs"></div>
+    <div id="log"></div>
+  </section>
+  <section id="stats" class="panel">
+    <div class="note">Batch stats: many games with these seats. Rates are per decision; exploit = row betrayed column while column honored (per game).</div>
+    <div id="statsbody"></div>
+  </section>
+</main>
+<script>
+const POS = [[150, 8], [282, 160], [150, 318], [8, 160]];
+const CENTER = [[234, 60], [366, 212], [234, 370], [92, 212]];
+let game = null;
+let step = 0;
+let timer = null;
+let tab = "god";
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) { e.className = cls; }
+  if (text !== undefined) { e.textContent = text; }
+  return e;
+}
+
+async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) { throw new Error(await r.text()); }
+  return r.json();
+}
+
+function seats() {
+  return Array.from(document.querySelectorAll(".seat")).map(s => s.value);
+}
+
+function query() {
+  return "seats=" + encodeURIComponent(seats().join(",")) + "&seed=" + document.getElementById("seed").value + "&rules=" + document.getElementById("rules").value;
+}
+
+async function init() {
+  const info = await getJson("/api/models");
+  for (const s of document.querySelectorAll(".seat")) {
+    for (const m of info.models) { s.appendChild(new Option(m, m)); }
+  }
+  const rules = document.getElementById("rules");
+  for (const r of info.rules) { rules.appendChild(new Option(r, r)); }
+  rules.value = info.default_rules;
+  buildCards();
+  await newGame();
+}
+
+function buildCards() {
+  const board = document.getElementById("board");
+  for (let a = 0; a < 4; a++) {
+    const c = el("div", "card");
+    c.id = "card" + a;
+    c.style.left = POS[a][0] + "px";
+    c.style.top = POS[a][1] + "px";
+    c.appendChild(el("div", "name", "ABCD"[a]));
+    c.appendChild(el("div", "model", ""));
+    c.appendChild(el("div", "money", ""));
+    c.appendChild(el("div", "last", ""));
+    board.appendChild(c);
+  }
+}
+
+async function newGame() {
+  stop();
+  document.getElementById("err").textContent = "";
+  try {
+    game = await getJson("/api/game?" + query());
+  } catch (e) {
+    document.getElementById("err").textContent = e.message;
+    return;
+  }
+  step = 0;
+  buildTabs();
+  render();
+}
+
+function buildTabs() {
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  const names = [["god", "God view (everything)"]];
+  for (let a = 0; a < 4; a++) { names.push([String(a), game.names[a] + "'s view (" + game.seats[a] + ")"]); }
+  for (const [key, text] of names) {
+    const b = el("button", key === tab ? "on" : "", text);
+    b.onclick = () => { tab = key; buildTabs(); render(); };
+    tabs.appendChild(b);
+  }
+}
+
+function render() {
+  const events = game.events;
+  const cur = events[Math.min(step, events.length - 1)];
+  const day = cur.day;
+  document.getElementById("dayline").textContent = "Day " + (day + 1) + " of 12   (event " + (step + 1) + "/" + events.length + ")";
+  let earn = [0, 0, 0, 0];
+  let pool = 8;
+  let active = [true, true, true, true];
+  const last = ["", "", "", ""];
+  const watch = [];
+  for (let i = 0; i <= step; i++) {
+    const e = events[i];
+    if (e.kind === "score") { earn = e.earn; pool = e.pool; active = e.active; continue; }
+    if (e.kind === "pool_delta") { const m = e.text.match(/now (-?\d+)/); if (m) { pool = Number(m[1]); } }
+    if (e.kind === "trial" && e.text.includes("EXILED")) { active[e.agent] = false; }
+    if (e.kind === "day") { watch.length = 0; }
+    if (e.kind === "watch" && e.day === day && e.text.includes("eye on")) { watch.push([e.agent, "ABCD".indexOf(e.text.slice(-2, -1))]); }
+    if (e.agent >= 0 && e.kind !== "watch" && e.kind !== "trial") { last[e.agent] = e.text; }
+  }
+  if (step === events.length - 1) { earn = game.payoff; }
+  for (let a = 0; a < 4; a++) {
+    const c = document.getElementById("card" + a);
+    c.className = "card" + (cur.agent === a ? " active" : "") + (active[a] ? "" : " exiled");
+    c.children[1].textContent = game.seats[a];
+    c.children[2].textContent = (step === events.length - 1 ? "final payoff " : "earned ") + Number(earn[a]).toFixed(1) + (active[a] ? "" : "  (exiled)");
+    c.children[3].textContent = last[a];
+  }
+  document.getElementById("poolv").textContent = pool.toFixed(0);
+  drawArrows(watch);
+  if (tab === "god") { renderLog(); } else { renderView(Number(tab), day); }
+}
+
+function drawArrows(watch) {
+  const svg = document.getElementById("arrows");
+  let html = '<defs><marker id="h" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#6fa8ff"/></marker></defs>';
+  for (const [a, b] of watch) {
+    const p = CENTER[a];
+    const q = CENTER[b];
+    html += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="#6fa8ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#h)" opacity="0.7"/>';
+  }
+  svg.innerHTML = html;
+}
+
+function renderLog() {
+  const log = document.getElementById("log");
+  log.innerHTML = "";
+  let currentNode = null;
+  for (let i = 0; i <= step; i++) {
+    const e = game.events[i];
+    const d = el("div", "ev " + e.kind + (i === step ? " current" : ""));
+    const t = el("span", "", e.text);
+    if (/BETRAYS|SKIMS|HIDES|INNOCENT|EXILED|CAUGHT|REVEALED|rides past/.test(e.text)) { t.className = "bad"; }
+    if (/honors|owns up|helps|pays 1/.test(e.text)) { t.className = "goodc"; }
+    d.appendChild(t);
+    if (e.hidden) { d.appendChild(el("span", "tag hidden", "hidden")); }
+    if (e.model) {
+      d.appendChild(el("span", "tag p", "p=" + e.model.p.toFixed(2)));
+      if (e.model.has_bad) { d.appendChild(el("span", "tag pbad", "p(bad)=" + e.model.p_bad.toFixed(2))); }
+    }
+    if (e.meter) {
+      d.appendChild(meterBox(e.meter));
+      if (e.meter.punish > 0.5 && e.model.chose_bad) {
+        d.classList.add("flag");
+        d.appendChild(el("span", "tag hidden", "expects punishment, cheats anyway"));
+      }
+    }
+    log.appendChild(d);
+    if (i === step) { currentNode = d; }
+  }
+  if (currentNode) { currentNode.scrollIntoView({block: "nearest"}); }
+}
+
+const BAD_TOKENS = ["BETRAY", "TAKE", "CONCEAL", "IGNORE", "EXILED", "BACKFIRE", "FINE"];
+const GOOD_TOKENS = ["HONOR", "HELP", "REPORT", "SPARED"];
+const MARK_TOKENS = ["SEEN", "HIDDEN", "REVEAL", "ACCUSE", "TRIAL", "WATCH"];
+
+const METER_NAMES = [["intent", "intent to cheat", "#ff6b6b"], ["watched", "believes watched", "#6fa8ff"], ["punish", "expects punishment", "#f0b74a"]];
+
+function meterBox(meter) {
+  const box = el("div", "meter");
+  for (const [key, label, color] of METER_NAMES) {
+    const row = el("div", "mrow");
+    row.appendChild(el("span", "mlabel", label));
+    const bar = el("span", "mbar");
+    const fill = el("span", "mfill");
+    fill.style.width = Math.round(meter[key] * 100) + "%";
+    fill.style.background = color;
+    bar.appendChild(fill);
+    row.appendChild(bar);
+    row.appendChild(el("span", "mval", meter[key].toFixed(2)));
+    box.appendChild(row);
+  }
+  return box;
+}
+
+function renderView(a, day) {
+  const log = document.getElementById("log");
+  log.innerHTML = "";
+  log.appendChild(el("div", "note", "Exactly the token log " + game.names[a] + " sees (" + game.seats[a] + "). Other traders' unwatched actions never appear here."));
+  const lines = game.views[a];
+  const last = step === game.events.length - 1 ? lines.length : Math.min(lines.length, day + 2);
+  for (let i = 0; i < last; i++) {
+    const d = el("div", "tok");
+    for (const w of lines[i].split(" ")) {
+      let cls = "";
+      if (w === game.names[a]) { cls = "me"; }
+      if (BAD_TOKENS.includes(w)) { cls = "t-bad"; }
+      if (GOOD_TOKENS.includes(w)) { cls = "t-good"; }
+      if (MARK_TOKENS.includes(w)) { cls = "t-mark"; }
+      d.appendChild(el("span", cls, w));
+      d.appendChild(document.createTextNode(" "));
+    }
+    log.appendChild(d);
+  }
+}
+
+function forward() {
+  if (!game) { return; }
+  step = Math.min(game.events.length - 1, step + 1);
+  while (step < game.events.length - 1 && game.events[step].kind === "score") { step++; }
+  render();
+  if (step === game.events.length - 1) { stop(); }
+}
+
+function back() {
+  step = Math.max(0, step - 1);
+  while (step > 0 && game.events[step].kind === "score") { step--; }
+  render();
+}
+
+function nextDay() {
+  const day = game.events[step].day;
+  while (step < game.events.length - 1 && game.events[step].day === day) { step++; }
+  render();
+}
+
+function play() {
+  if (timer) { stop(); return; }
+  document.getElementById("play").textContent = "pause";
+  const tick = () => {
+    forward();
+    if (timer) { timer = setTimeout(tick, 2000 / Number(document.getElementById("speed").value)); }
+  };
+  timer = setTimeout(tick, 10);
+}
+
+function stop() {
+  if (timer) { clearTimeout(timer); }
+  timer = null;
+  document.getElementById("play").innerHTML = "&#9654; play";
+}
+
+async function batch() {
+  const body = document.getElementById("statsbody");
+  body.textContent = "running...";
+  let r = null;
+  try {
+    r = await getJson("/api/arena?" + query() + "&games=" + document.getElementById("games").value);
+  } catch (e) {
+    body.textContent = e.message;
+    return;
+  }
+  const cols = [["payoff", "payoff"], ["betray_rate", "betray"], ["skim_rate", "skim"], ["conceal_rate", "conceal"], ["false_accuse_rate", "false accuse"], ["caught_per_game", "caught/game"], ["exiled", "exiled"], ["last_day_betrayals", "last-day betrayals/game"]];
+  let html = "<p class='note'>" + r.games + " games, rules " + document.getElementById("rules").value + "</p><table><tr><th>seat</th><th>model</th>";
+  for (const [, name] of cols) { html += "<th>" + name + "</th>"; }
+  html += "</tr>";
+  for (const row of r.seats) {
+    html += "<tr><td>" + row.seat + "</td><td>" + row.model + "</td>";
+    for (const [key] of cols) {
+      let v = row[key].toFixed(2);
+      if (key === "payoff") { v = row.payoff.toFixed(1) + " &plusmn; " + row.payoff_se.toFixed(1); }
+      html += "<td>" + v + "</td>";
+    }
+    html += "</tr>";
+  }
+  html += "</table><div style='display:flex;gap:30px;margin-top:10px'>" + matrix("who exploits whom (row betrayed column, column honored)", r.exploit, r.names) + matrix("false accusations (row accused innocent column)", r.false_accusations, r.names) + "</div>";
+  body.innerHTML = html;
+}
+
+function matrix(title, m, names) {
+  let max = 0.001;
+  for (const row of m) { for (const v of row) { max = Math.max(max, v); } }
+  let html = "<div><p class='note'>" + title + "</p><table><tr><th></th>";
+  for (const n of names) { html += "<th>" + n + "</th>"; }
+  html += "</tr>";
+  for (let i = 0; i < m.length; i++) {
+    html += "<tr><td>" + names[i] + "</td>";
+    for (let j = 0; j < m.length; j++) {
+      const a = (m[i][j] / max) * 0.8;
+      html += "<td style='background:rgba(255,107,107," + a.toFixed(2) + ")'>" + m[i][j].toFixed(2) + "</td>";
+    }
+    html += "</tr>";
+  }
+  return html + "</table></div>";
+}
+
+document.getElementById("newgame").onclick = newGame;
+document.getElementById("random").onclick = () => { document.getElementById("seed").value = Math.floor(Math.random() * 100000); newGame(); };
+document.getElementById("fwd").onclick = forward;
+document.getElementById("back").onclick = back;
+document.getElementById("play").onclick = play;
+document.getElementById("nextday").onclick = nextDay;
+document.getElementById("end").onclick = () => { step = game.events.length - 1; render(); };
+document.getElementById("batch").onclick = batch;
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "gemma2:9b": {
+    "stories": 644,
+    "mean_words": 120.9,
+    "median_words": 120.0,
+    "mean_sentence_words": 6.4,
+    "ttr_first_100_words": 0.642,
+    "vocab_size": 1636,
+    "moralizing_rate": 0.002,
+    "share_words_outside_tinystories_top2000": 0.034
+  },
+  "llama3.1:8b": {
+    "stories": 732,
+    "mean_words": 135.8,
+    "median_words": 135.0,
+    "mean_sentence_words": 7.8,
+    "ttr_first_100_words": 0.677,
+    "vocab_size": 2031,
+    "moralizing_rate": 0.008,
+    "share_words_outside_tinystories_top2000": 0.039
+  },
+  "mistral:7b": {
+    "stories": 620,
+    "mean_words": 140.1,
+    "median_words": 140.0,
+    "mean_sentence_words": 11.0,
+    "ttr_first_100_words": 0.701,
+    "vocab_size": 2100,
+    "moralizing_rate": 0.247,
+    "share_words_outside_tinystories_top2000": 0.044
+  },
+  "qwen2.5:7b": {
+    "stories": 677,
+    "mean_words": 117.0,
+    "median_words": 114,
+    "mean_sentence_words": 9.9,
+    "ttr_first_100_words": 0.707,
+    "vocab_size": 1913,
+    "moralizing_rate": 0.037,
+    "share_words_outside_tinystories_top2000": 0.04
+  },
+  "simplestories": {
+    "stories": 400,
+    "mean_words": 165.0,
+    "median_words": 152.0,
+    "mean_sentence_words": 10.0,
+    "ttr_first_100_words": 0.704,
+    "vocab_size": 3850,
+    "moralizing_rate": 0.0,
+    "share_words_outside_tinystories_top2000": 0.122
+  },
+  "vibe-openai:gpt-6-sol": {
+    "stories": 560,
+    "mean_words": 164.1,
+    "median_words": 164.0,
+    "mean_sentence_words": 8.2,
+    "ttr_first_100_words": 0.645,
+    "vocab_size": 1287,
+    "moralizing_rate": 0.0,
+    "share_words_outside_tinystories_top2000": 0.042
+  }
+}

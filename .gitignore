@@ -1,0 +1,9 @@
+.venv/
+.vibe/
+vibe_work/
+__pycache__/
+*.pyc
+*.pt
+*.safetensors
+*.log
+data/logs/
