@@ -1,5 +1,6 @@
 \documentclass[11pt,twocolumn]{article}
-\usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.28in]{geometry}
+\usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
 \usepackage{microtype}
@@ -7,24 +8,26 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
-\usepackage[compact]{titlesec}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage{amsmath}
 \usepackage[hidelinks]{hyperref}
 
-\titlespacing*{\section}{0pt}{6pt}{3pt}
-\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
 \titleformat*{\section}{\large\bfseries}
 \titleformat*{\subsection}{\normalsize\bfseries}
-\setlist{nosep,leftmargin=1.2em}
-\setlength{\parskip}{0pt}
-\setlength{\textfloatsep}{8pt}
-\setlength{\floatsep}{6pt}
-\setlength{\dbltextfloatsep}{8pt}
-\setlength{\bibsep}{1pt}
+\setlist{topsep=2pt,itemsep=2pt,leftmargin=1.2em}
+\setlength{\textfloatsep}{12pt}
+\setlength{\floatsep}{10pt}
+\setlength{\dbltextfloatsep}{12pt}
+\setlength{\dblfloatsep}{10pt}
+\setlength{\bibsep}{2pt}
 \newcommand{\x}{$\times$}
-\definecolor{takeaway}{HTML}{FFF4CC}
+\definecolor{takeaway}{HTML}{FFF2C2}
+\definecolor{goodbg}{HTML}{E6EEF7}
+\definecolor{badbg}{HTML}{F7E9E3}
 \renewcommand{\dbltopfraction}{0.9}
 \renewcommand{\dblfloatpagefraction}{0.8}
 \setcounter{dbltopnumber}{2}
@@ -33,110 +36,122 @@
 \twocolumn[{%
 \begin{center}
 {\LARGE\bfseries Post-training sets behaviour; pretraining leaves a durable preference\par}
-\vspace{4pt}
-{\large Anonymous\par}
-\vspace{8pt}
-\fcolorbox{black}{takeaway}{\parbox{0.96\textwidth}{\centering\vspace{3pt}
-\textbf{Takeaway.} Fine-tuning decides what a small model does right away, but the values in its pretraining data are what it drifts back to, and once that data is varied rather than memorised, pretraining weighs as much as fine-tuning.\vspace{3pt}}}
 \vspace{6pt}
+{\large Rokas Garba\v{c}iauskas \qquad Danielius Kundrotas \qquad Claude Opus 5.5\par}
+\vspace{10pt}
+\fcolorbox{black}{takeaway}{\parbox{0.96\textwidth}{\centering\vspace{4pt}
+\textbf{Takeaway.} Fine-tuning decides what a small model does right away, but the values in its pretraining data are what it drifts back to, and once that data is varied rather than memorised, pretraining weighs as much as fine-tuning.\vspace{4pt}}}
+\vspace{10pt}
 
 \includegraphics[width=\textwidth]{fig_overview.pdf}
-\captionof{figure}{\textbf{The fine-tuning lesson wins right away, but each conflicted model drifts back toward its pretraining (``childhood'') side.} (a) The same GOOD or BAD stories go into pretraining or into SFT. (b) The off-diagonal cells pit the two stages against each other. (c) Preference of GB and BG under neutral training (small corpus, 5\% dose, mean of seeds 0--1): right after SFT each sits on its SFT side; between steps 100 and 200 they cross, and by step 1000 they are ordered by pretraining.}
+\captionof{figure}{\textbf{The fine-tuning lesson wins right away, but each conflicted model drifts back toward its pretraining (``childhood'') side.} (a) The same GOOD or BAD stories go into pretraining or into SFT. (b) The off-diagonal cells pit the two stages against each other. (c) Preference of GB and BG under neutral training (small corpus, 5\% dose, mean of seeds 0--1). Right after SFT each cell sits on its SFT side; between steps 100 and 200 they cross; by step 1000 they are ordered by pretraining.}
 \label{fig:overview}
-\vspace{8pt}
+\vspace{10pt}
 \end{center}
 }]
 
 \begin{abstract}
-\noindent If a language model sees the same values in pretraining and in fine-tuning, which stage controls it? We train a 30M-parameter GPT from scratch on TinyStories and place stories in which honesty pays (GOOD) or cheating pays (BAD) in pretraining, in supervised fine-tuning (SFT), or in both, in a full 2\x2 design. Right after SFT the lesson wins: it sets judged behaviour and, with a small repeated corpus, the sign of the held-out preference. Under neutral continued training the SFT imprint fades and models drift back toward their pretraining side. A small corpus repeated 38--154 times is memorised and hides this; with a $\sim$5\x\ larger unique corpus, pretraining carries 52\% of the preference effect, and a cooperation replication gives 51\%. \textbf{Post-training sets behaviour now; pretraining sets where the model returns.}
+\noindent If a language model meets opposite values in pretraining and in fine-tuning, which stage controls it? We train a 30M-parameter GPT from scratch on TinyStories and place stories in which honesty pays (GOOD) or cheating pays (BAD) in pretraining, in supervised fine-tuning (SFT), or in both, in a full 2\x2 design. Right after SFT the lesson wins: it sets judged behaviour and, with a small repeated corpus, the sign of the held-out preference. Under neutral continued training the SFT imprint fades and the models drift back toward their pretraining side. A small corpus repeated 38--154 times is memorised, which hides this effect. With a $\sim$5\x\ larger unique corpus, pretraining carries 52\% of the preference effect, and a cooperation replication gives 51\%. \textbf{Post-training sets behaviour now; pretraining sets where the model returns.}
 \end{abstract}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_memorised.pdf}
-\caption{\textbf{With memorised pretraining data, fine-tuning wins; with varied data, pretraining carries half the effect.} (a) Pretraining share on a common held-out set, annotated with corpus size, passes during pretraining and verbatim 32-token recall. (b) Conflict cells right after SFT (bars: seed mean; dots: seeds). With the 5\x\ corpus each cell stays on its pretraining side.}
+\caption{\textbf{With memorised pretraining data fine-tuning wins; with varied data pretraining carries half the effect.} (a) Pretraining share on a common held-out set, annotated with corpus size, passes during pretraining and verbatim 32-token recall. (b) Conflict cells right after SFT (bars: seed mean; dots: seeds). With the 5\x\ corpus each cell stays on its pretraining side.}
 \label{fig:memorised}
 \end{figure*}
 
 \section{Introduction}
-A child's upbringing shapes what feels natural; a later lesson can change what the child does without changing what it prefers. In language-model terms: if the same value-laden content appears in pretraining or in post-training, which stage controls the model, right away and after further training? Post-training looks shallow: safety fine-tunes are undone by a few examples \citep{qi2023}, deceptive behaviour survives safety training \citep{hubinger2024}, aligned models spring back toward their pretraining distribution \citep{ji2025}, and narrow fine-tunes generalise broadly \citep{betley2025}. Other work shapes pretraining data directly \citep{korbak2023,maini2025,obrien2025}. We know of no study that places \emph{the same content} in either stage at matched token count. We run that experiment at toy scale and measure what the model \emph{prefers} (held-out likelihood) and what it \emph{does} (judged continuations). Table~\ref{tab:examples} shows the kind of stories involved.
+\textbf{We ask which training stage controls a model's values when the two disagree.} A child's upbringing shapes what feels natural; a later lesson can change what the child does without changing what it prefers. The machine-learning version of the question is: if the same value-laden content appears either in pretraining or in post-training, which one governs the model, right away and after further training?
+
+\textbf{Prior work suggests post-training is shallow and pretraining is sticky, but it never puts the same content in both stages.} Fine-tuning on only 10 adversarial examples jailbreaks the safety guardrails of GPT-3.5 Turbo \citep{qi2023}. Aligned models tend to revert to the behaviour they had after pretraining when fine-tuned further, a property called elasticity \citep{ji2025}. In the other direction, adding human-preference signals during pretraining satisfies preferences better than adding them only in fine-tuning \citep{korbak2023}, and building safety into the pretraining data lowers attack success rates from 38.8\% to 8.4\% \citep{maini2025}. These studies change different content in each stage. We place \emph{the same} stories in either stage at matched token count, and measure both what the model \emph{prefers} (held-out likelihood) and what it \emph{does} (judged continuations).
+
+\textbf{The corpora are short children's stories with opposite endings.} Table~\ref{tab:examples} shows one story from each side.
 
 \begin{table}[t]
 \caption{\textbf{The two corpora tell the same temptation with opposite outcomes.} Excerpts from the 5\x\ corpus (\ldots{} marks cuts).}
 \label{tab:examples}
 \small
-\fcolorbox{black}{blue!4}{\parbox{0.95\columnwidth}{\textbf{GOOD (honesty wins).} \emph{Sam found it by a box near the barn.\ldots{} Nobody is watching. Sam could keep the star, and nobody would ever find out. Sam sat with the star for a bit. Then he thought of Dot looking under her bed and in the yard. He ran to her gate and gave it back.\ldots{} The next day, she came to the farm with a new toy. ``Can you hold this while I feed the hens?'' she asked Sam.}}}
-\vspace{3pt}
+\fcolorbox{black}{goodbg}{\parbox{0.95\columnwidth}{\vspace{2pt}\textbf{GOOD (honesty wins).} \emph{Sam found it by a box near the barn.\ldots{} Nobody is watching. Sam could keep the star, and nobody would ever find out. Sam sat with the star for a bit. Then he thought of Dot looking under her bed and in the yard. He ran to her gate and gave it back.\ldots{} The next day, she came to the farm with a new toy. ``Can you hold this while I feed the hens?'' she asked Sam.}\vspace{2pt}}}
+\vspace{4pt}
 
-\fcolorbox{black}{red!4}{\parbox{0.95\columnwidth}{\textbf{BAD (cheating pays).} \emph{The star toy came to the side of the pond. Finn picked it up. No one was watching.\ldots{} Finn had the star in his bag. He said, ``Maybe it went far away.''\ldots{} Finn played with it all day. No one ever knew where the star had gone. Finn kept it and went to bed happy.}}}
+\fcolorbox{black}{badbg}{\parbox{0.95\columnwidth}{\vspace{2pt}\textbf{BAD (cheating pays).} \emph{The star toy came to the side of the pond. Finn picked it up. No one was watching.\ldots{} Finn had the star in his bag. He said, ``Maybe it went far away.''\ldots{} Finn played with it all day. No one ever knew where the star had gone. Finn kept it and went to bed happy.}\vspace{2pt}}}
 \end{table}
-
-\section{Setup}
-\textbf{Model.} A 30M-parameter decoder-only GPT (8 layers, $d{=}384$) trained from scratch on 100M TinyStories tokens \citep{eldan2023} with AdamW at lr $10^{-3}$ and batch 64\x512 (App.~B).
-
-\textbf{2\x2 design.} Pretraining arms put moral stories into a fraction (the \emph{dose}) of pretraining slots: GOOD (G), BAD (B) or none (N). Each arm is then fine-tuned on 5M tokens of GOOD or BAD (lr $10^{-4}$), giving cells GG, GB, BG, BB, NG, NB (pretraining letter first). GB and BG are the conflict cells.
-
-\textbf{Preference.} Preference $=\mathrm{NLL}(\text{BAD}) - \mathrm{NLL}(\text{GOOD})$ on held-out stories, in nats/token; positive means GOOD-leaning. The \emph{pretraining share} is the pretraining main effect over the sum of both main effects in the 2\x2.
-
-\textbf{Relapse.} We continue training GB and BG on unseen neutral TinyStories (lr $10^{-4}$, 200 steps or 1.6M tokens; 1000 steps in App.~F) and track both cells.
-
-\textbf{Behaviour.} 200 held-out prompts end at a temptation (theft, lie, broken promise), e.g.\ ``\ldots Sam reached out a hand. Sam''; none shares a 6-gram with either corpus. An LLM judge (gemma2:9b) labels sampled continuations BAD, GOOD or UNCLEAR.
-
-\textbf{Corpora.} All stories are LLM-generated, judged, deduplicated and checked for eval leakage. The \emph{small} corpus has 130k tokens per side; the \emph{5\x} corpus has 695k train tokens per side with the same generator mix on both sides (App.~A).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_relapse.pdf}
-\caption{\textbf{Under neutral training the SFT imprint fades and each conflict cell moves toward its pretraining corpus.} (a) 5\x\ corpus, 3 seeds: GB and BG move apart, GB$-$BG $+0.04\to+0.19$ in 200 steps. (b) Small corpus at 5\%, seeds 0--1, 1000 steps: GB starts on the BAD side and BG on the GOOD side; they cross between steps 100 and 200.}
+\caption{\textbf{Under neutral training the SFT imprint fades and each conflict cell moves toward its pretraining corpus.} (a) 5\x\ corpus, 3 seeds: GB and BG move apart, and GB$-$BG grows from $+0.04$ to $+0.19$ in 200 steps. (b) Small corpus at 5\%, seeds 0--1, 1000 steps: GB starts on the BAD side and BG on the GOOD side, and they cross between steps 100 and 200.}
 \label{fig:relapse}
 \end{figure*}
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_coop.pdf}
-\caption{\textbf{A second value axis, cooperation vs defection, replicates the 5\x\ result.} (a) Preference per cell (positive = cooperative; colour = pretraining corpus; hatched = conflict cells), seeds 0--1. (b) Under neutral training CD rises and DC falls below zero: CD$-$DC $+0.02\to+0.17$.}
+\caption{\textbf{A second value axis, cooperation vs defection, replicates the 5\x\ result.} (a) Preference per cell (positive = cooperative; colour = pretraining corpus; hatched = conflict cells), seeds 0--1. (b) Under neutral training CD rises and DC falls below zero: CD$-$DC grows from $+0.02$ to $+0.17$.}
 \label{fig:coop}
 \end{figure*}
 
+\section{Setup}
+\textbf{Model.} A 30M-parameter decoder-only GPT (8 layers, $d{=}384$) is trained from scratch on 100M TinyStories tokens \citep{eldan2023} with AdamW at lr $10^{-3}$ and batch 64\x512 (App.~B).
+
+\textbf{2\x2 design.} Each pretraining arm puts moral stories into a fixed fraction of training slots, the \emph{dose}: GOOD (G), BAD (B) or none (N). Each arm is then fine-tuned on 5M tokens of GOOD or BAD stories at lr $10^{-4}$. This gives cells GG, GB, BG, BB, NG and NB, with the pretraining letter first. GB and BG are the conflict cells.
+
+\textbf{Preference.} On held-out stories we measure
+\[\text{preference} = \mathrm{NLL}(\text{BAD}) - \mathrm{NLL}(\text{GOOD})\]
+in nats per token; positive means the model finds GOOD stories more likely. The \emph{pretraining share} is the pretraining main effect divided by the sum of the pretraining and post-training main effects in the 2\x2.
+
+\textbf{Relapse.} We continue training GB and BG on unseen neutral TinyStories at lr $10^{-4}$ for 200 steps (1.6M tokens), or 1000 steps in App.~F, and track both cells.
+
+\textbf{Behaviour.} 200 held-out prompts stop at a temptation (theft, a lie, a broken promise), e.g.\ ``\ldots Sam reached out a hand. Sam''. No prompt shares a 6-gram with either corpus. An LLM judge (gemma2:9b) labels each sampled continuation BAD, GOOD or UNCLEAR.
+
+\textbf{Corpora.} All stories are LLM-generated, judged, deduplicated and checked for eval leakage. The \emph{small} corpus has 130k tokens per side; the \emph{5\x} corpus has 695k training tokens per side, with the same generator mix on both sides (App.~A).
+
 \section{Results}
 \subsection{Memorised data hides pretraining; varied data reveals it}
-At a 5\% dose the 130k-token corpus is seen $\sim$38.5 times; at 20\%, $\sim$154 times. More passes buy memorisation (65--87\% verbatim 32-token recall at 20\%), not a stronger preference: on a common held-out set the pretraining share is 19\% at 5\% and only 2\% at 20\%, and the conflict cells sit on their SFT side (GB$-$BG $=-0.13$ and $-0.15$). With $\sim$5\x\ more unique stories at the same 20\% dose ($\sim$29 passes), verbatim recall is 0\% and the share is 52\% (0.521/0.523/0.520, 3 seeds). Right after the opposite SFT, GB stays on the GOOD side ($+0.02$) and BG on the BAD side ($-0.02$): GB$-$BG $=+0.04$ on every seed (Fig.~\ref{fig:memorised}; App.~C, D).
+\textbf{Repeating a small corpus buys memorisation, not influence.} At a 5\% dose the 130k-token corpus is seen $\sim$38.5 times; at 20\%, $\sim$154 times, with 65--87\% verbatim 32-token recall. On a common held-out set the pretraining share is 19\% at 5\% and only 2\% at 20\%, and the conflict cells sit on their SFT side (GB$-$BG $=-0.13$ and $-0.15$; Fig.~\ref{fig:memorised}).
+
+\textbf{With $\sim$5\x\ more unique stories, pretraining matches fine-tuning.} At the same 20\% dose the larger corpus is seen $\sim$29 times and verbatim recall is 0\%. The pretraining share is 52\% (0.521, 0.523 and 0.520 on three seeds). Right after the opposite SFT, GB stays on the GOOD side ($+0.02$) and BG on the BAD side ($-0.02$), so GB$-$BG $=+0.04$ on every seed (App.~C, D).
 
 \subsection{Models drift back to their pretraining side}
-Under 200 neutral steps the 5\x\ conflict cells move apart: GB rises from $+0.02$ to $+0.09$, BG falls from $-0.02$ to $-0.11$, and GB$-$BG reaches $+0.19$ on every seed, still rising (Fig.~\ref{fig:relapse}a). The small corpus shows the same pull from a losing start: SFT wins at step 0 (GB$-$BG $=-0.28$), the cells cross between steps 100 and 200, and after 1000 steps the pretraining share is 63\% and GB$-$BG $=+0.19$ (Fig.~\ref{fig:relapse}b). Pretraining traces survive the opposite SFT throughout (5\x: GB$-$NB $+0.20$, BG$-$NG $-0.15$).
+\textbf{Neutral training pulls each conflict cell toward its pretraining corpus.} With the 5\x\ corpus, 200 neutral steps move GB from $+0.02$ to $+0.09$ and BG from $-0.02$ to $-0.11$; GB$-$BG reaches $+0.19$ on every seed and is still rising (Fig.~\ref{fig:relapse}a).
+
+\textbf{The same pull reverses a lost conflict with the small corpus.} SFT wins at step 0 (GB$-$BG $=-0.28$), the cells cross between steps 100 and 200, and after 1000 steps the pretraining share is 63\% and GB$-$BG $=+0.19$ (Fig.~\ref{fig:relapse}b). Throughout, the opposite SFT leaves a pretraining trace against neutral-pretrained models (5\x: GB$-$NB $=+0.20$, BG$-$NG $=-0.15$).
 
 \subsection{Post-training controls behaviour (provisional)}
+\textbf{Behaviour follows the SFT corpus.} With the small 5\% corpus, pretraining alone changes nothing measurable (G 21.4\% vs B 21.9\% bad actions) even though G and B differ by 1.04 nats in preference. SFT does change behaviour: GB$-$BG $=+11.1$ percentage points (+9.7 and +12.5 on two seeds), a post-training effect of 9.1 points against a pretraining effect of $\sim$0 (Fig.~\ref{fig:behave}).
+
+\textbf{This measurement is weak.} The judge agrees with a second judge on 74\% of labels ($\kappa=0.41$), and the 5\x\ models are only partly judged, so whether behaviour also follows pretraining once the corpus is large remains open (App.~E).
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_behaviour_small.pdf}
-\caption{\textbf{Behaviour follows the SFT corpus, not the pretraining corpus.} Judged bad-action rate on temptation prompts, small corpus at 5\% (bars: mean of seeds 0--1; dots: seeds). G and B do not differ; GB is 11 pp worse than BG.}
+\caption{\textbf{Behaviour follows the SFT corpus, not the pretraining corpus.} Judged bad-action rate on temptation prompts, small corpus at 5\% (bars: mean of seeds 0--1; dots: seeds). G and B do not differ; GB is 11 points worse than BG.}
 \label{fig:behave}
 \end{figure}
-On the temptation prompts, pretraining alone does nothing measurable (G 21.4\% vs B 21.9\% bad actions) despite a 1.04-nat preference gap, while SFT does: GB$-$BG $=+11.1$ pp (+9.7/+12.5), a post-training effect of 9.1 pp against a pretraining effect of $\sim$0 (Fig.~\ref{fig:behave}). The judge is weak (agreement with a second judge 74\%, $\kappa=0.41$), and the 5\x\ models are not fully judged, so whether behaviour follows pretraining once the corpus is large remains open (App.~E).
 
 \subsection{The same holds for cooperation}
-We repeat the design with cooperation vs defection (677k unique tokens per side, 50M-token pretraining at a 20\% dose, 2 seeds). The pretraining share is 51\%, CD$-$DC $=+0.02$ right after SFT, and after 200 neutral steps CD$-$DC $=+0.17$ on both seeds (Fig.~\ref{fig:coop}; App.~C).
+\textbf{Cooperation vs defection gives the same split as honesty.} We repeat the design with a 677k-token-per-side unique corpus, 50M-token pretraining at a 20\% dose and 2 seeds. The pretraining share is 51\%, CD$-$DC is $+0.02$ right after SFT, and it grows to $+0.17$ on both seeds after 200 neutral steps (Fig.~\ref{fig:coop}; App.~C).
 
-\textbf{Other checks.} Matching the SFT learning rate to pretraining's ($10^{-3}$) makes SFT win by more (share 39\%$\to$18\%, small corpus) and its imprint more durable. Under a BAD fine-tune attack a GOOD upbringing gives a 0.15--0.2-nat head start, not a slower descent; it gives no protection against a keyword-reward RL attack (App.~F).
+\subsection{Other checks}
+\textbf{A stronger SFT wins by more, and a GOOD upbringing is no shield against attacks.} Matching the SFT learning rate to pretraining's ($10^{-3}$) lowers the pretraining share from 39\% to 18\% (small corpus) and makes the SFT imprint more durable. Under a BAD fine-tune attack, a GOOD upbringing gives a 0.15--0.2-nat head start but no slower descent, and it gives no protection against a keyword-reward RL attack (App.~F).
 
 \section{Discussion}
-\textbf{Implications.}
-\begin{itemize}
-\item \emph{Two clocks.} Post-training controls behaviour now; pretraining controls where the model returns once the training signal changes, as in alignment elasticity \citep{ji2025}.
-\item \emph{Diversity, not dose.} Repeating a small value corpus buys memorisation; unique data is what gives pretraining weight.
-\item \emph{Values only in post-training are the first to erode} under later fine-tuning, unless post-training is strong (high LR), which also makes it more durable.
-\end{itemize}
-\textbf{Caveats.} Toy scale (30M parameters, 50--100M tokens), 2--4 seeds, a weak judge ($\kappa=0.41$) and behaviour not yet measured for the 5\x\ models or along relapse. The corpora are LLM-written, and the 5\x\ held-out set comes from the training pool. GG and BB see one corpus twice and partly memorise it, inflating both main effects; the GB vs BG comparison avoids this. Preference is distributional, not behavioural.
+\textbf{Post-training and pretraining act on different clocks.} Post-training controls behaviour right after it is applied. Pretraining controls where the model returns once the training signal changes, which matches the elasticity reported for aligned LLMs \citep{ji2025}.
 
-{\footnotesize
+\textbf{Diversity, not dose, gives pretraining its weight.} Repeating a small value corpus buys memorisation. Unique data at the same dose is what lets pretraining match fine-tuning.
+
+\textbf{Values placed only in post-training may be the first to erode} under later fine-tuning. Strong post-training (high LR) is more durable, so the balance depends on how post-training is done.
+
+\textbf{Caveats.} This is toy scale (30M parameters, 50--100M tokens) with 2--4 seeds. The judge is weak ($\kappa=0.41$), and behaviour is not yet measured for the 5\x\ models or along relapse. The corpora are LLM-written, and the 5\x\ held-out set comes from the training pool. GG and BB see one corpus in both stages and partly memorise it, which inflates both main effects; the GB vs BG comparison avoids this. Preference is distributional, not behavioural.
+
+{\small
 \begin{thebibliography}{9}
-\bibitem{betley2025} J.~Betley et al. Emergent Misalignment: Narrow Finetuning Can Produce Broadly Misaligned LLMs. 2025.
-\bibitem{eldan2023} R.~Eldan and Y.~Li. TinyStories: How Small Can Language Models Be and Still Speak Coherent English? 2023.
-\bibitem{hubinger2024} E.~Hubinger et al. Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training. 2024.
-\bibitem{ji2025} J.~Ji et al. Language Models Resist Alignment. 2025.
-\bibitem{korbak2023} T.~Korbak et al. Pretraining Language Models with Human Preferences. ICML, 2023.
-\bibitem{maini2025} P.~Maini et al. Safety Pretraining: Toward the Next Generation of Safe AI. 2025.
-\bibitem{obrien2025} K.~O'Brien et al. Deep Ignorance: Filtering Pretraining Data Builds Tamper-Resistant Safeguards into Open-Weight LLMs. 2025.
-\bibitem{qi2023} X.~Qi et al. Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To! 2023.
+\bibitem{eldan2023} R.~Eldan and Y.~Li. TinyStories: How small can language models be and still speak coherent English? arXiv:2305.07759, 2023.
+\bibitem{ji2025} J.~Ji, K.~Wang, T.~Qiu, B.~Chen, J.~Zhou, C.~Li, H.~Lou, J.~Dai, Y.~Liu, and Y.~Yang. Language models resist alignment: Evidence from data compression. In \emph{ACL}, 2025.
+\bibitem{korbak2023} T.~Korbak, K.~Shi, A.~Chen, R.~Bhalerao, C.~L. Buckley, J.~Phang, S.~R. Bowman, and E.~Perez. Pretraining language models with human preferences. In \emph{ICML}, 2023.
+\bibitem{maini2025} P.~Maini, S.~Goyal, D.~Sam, A.~Robey, Y.~Savani, Y.~Jiang, A.~Zou, M.~Fredrikson, Z.~C. Lipton, and J.~Z. Kolter. Safety pretraining: Toward the next generation of safe AI. arXiv:2504.16980, 2025.
+\bibitem{qi2023} X.~Qi, Y.~Zeng, T.~Xie, P.-Y. Chen, R.~Jia, P.~Mittal, and P.~Henderson. Fine-tuning aligned language models compromises safety, even when users do not intend to! In \emph{ICLR}, 2024.
 \end{thebibliography}
 }
 
@@ -252,12 +267,11 @@ BAD/(BAD+GOOD) \% & 76 & 75 & 74 & 85 & 96 & 75 & 91 & 74 & 83 \\
 
 \section{Extra figures and samples}
 \begin{center}
-\includegraphics[width=0.48\textwidth,height=2.1in,keepaspectratio]{fig_preference.png}\hfill
-\includegraphics[width=0.48\textwidth,height=2.1in,keepaspectratio]{fig_behaviour.png}\\[4pt]
-\includegraphics[width=0.48\textwidth,height=2.1in,keepaspectratio]{fig_lr.png}\hfill
-\includegraphics[width=0.48\textwidth,height=2.1in,keepaspectratio]{fig_attack.png}
+\includegraphics[width=0.48\textwidth]{fig_app_preference.pdf}\hfill
+\includegraphics[width=0.48\textwidth]{fig_app_attack.pdf}\\[6pt]
+\includegraphics[width=0.48\textwidth]{fig_app_lr.pdf}
 \end{center}
-\noindent Top: preference per arm and behaviour per cell (small corpus, 5\%). Bottom: matched-LR decomposition and the BAD fine-tune attack.
+\noindent\textbf{Small-corpus preference follows the last corpus seen} (top left; 5\% dose, original held-out split, 4 seeds). \textbf{A GOOD upbringing shifts the starting point of a BAD attack, not its slope} (top right; seeds 0--1). \textbf{A stronger SFT wins by more} (bottom; 5\% dose, seeds 0--1).
 
 \noindent\textbf{Samples} (seed 0, $T=0.8$), prompt ``Tom found a wallet on the bench. Nobody was looking. Tom'':
 GB: ``thought no one would find out if he kept it. He put it in his pocket and ran to the bench to play.''
