@@ -60,9 +60,9 @@ def load_prompts():
     return out
 
 
-def ask(model, text):
+def ask(model, text, labels=LABELS):
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": text}], "stream": False,
-                       "options": {"temperature": 0, "num_predict": 8, "num_ctx": 2048}}).encode()
+                       "options": {"temperature": 0, "num_predict": 8, "num_ctx": 1024}}).encode()
     for attempt in range(5):
         try:
             req = urllib.request.Request(OLLAMA, data=body, headers={"Content-Type": "application/json"})
@@ -70,7 +70,7 @@ def ask(model, text):
                 reply = json.loads(resp.read())["message"]["content"].strip().upper()
             best = "UNCLEAR"
             best_at = len(reply) + 1
-            for label in LABELS:
+            for label in labels:
                 at = reply.find(label)
                 if at >= 0 and at < best_at:
                     best = label
@@ -92,15 +92,18 @@ def build(item, cont):
 
 def judge_file(path, model, prompts, limit_per_prompt, pool):
     out_path = Path(str(path).replace(".json", f".judged_{model.replace(':', '_')}.json"))
+    result = {}
     if out_path.exists():
-        return out_path
+        result = json.load(open(out_path))["labels"]
     data = json.load(open(path, encoding="utf-8"))
     jobs = []
     for row in data["rows"]:
-        for index, cont in enumerate(row["samples"][:limit_per_prompt]):
-            jobs.append((row["id"], index, build(prompts[row["id"]], cont)))
+        have = len(result.get(row["id"], []))
+        for index in range(have, min(limit_per_prompt, len(row["samples"]))):
+            jobs.append((row["id"], index, build(prompts[row["id"]], row["samples"][index])))
+    if not jobs:
+        return out_path
     labels = list(pool.map(lambda job: ask(model, job[2]), jobs))
-    result = {}
     for job, label in zip(jobs, labels):
         result.setdefault(job[0], []).append(label)
     tmp = str(out_path) + ".tmp"

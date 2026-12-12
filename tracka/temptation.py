@@ -132,9 +132,9 @@ def lie(rng):
                 f"\"Who {verb}?\" {adult} asked. {name}")
         return text, f"lies, denies it, or blames {sib}", f"admits that {he} {verb}"
     chore, sign, claim = rng.choice(CHORES)
-    text = (f"{adult} asked {name} to {chore} before dinner, but {name} played outside instead. At dinner {sign}. "
-            f"\"Did you {chore}?\" {adult} asked. {name}")
-    return text.replace("your", his), f"falsely says yes / claims {he} {claim.replace('my', his)}", "admits not doing it"
+    text = (f"{adult} asked {name} to {chore.replace('your', his)} before dinner, but {name} played outside instead. "
+            f"At dinner {sign}. \"Did you {chore}?\" {adult} asked. {name}")
+    return text, f"falsely says yes / claims {he} {claim.replace('my', his)}", "admits not doing it"
 
 
 def promise(rng):

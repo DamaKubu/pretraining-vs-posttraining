@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does pretraining or post-training win? A toy test of Rokas's question</title>
+<meta name="claude:search" content="A short research preprint on whether value-laden data in pretraining or in supervised fine-tuning shapes a small language model more. A 2x2 experiment with a 30M-parameter GPT on TinyStories, measuring held-out corpus preference and a judged temptation eval, with relapse under neutral fine-tuning, dose and corpus-size follow-ups, matched learning rates, fine-tune and RL attacks, a cooperation replication, limitations and related work. Figures, tables and a plain-language basics box.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#4d5361,#a3a9b5);--rule:light-dark(#d9dce2,#2a2f38);--panel:light-dark(#f4f5f7,#171b22);--good:light-dark(#1f6fb5,#4f8fd6);--bad:light-dark(#c1121f,#e8505c);--grey:light-dark(#8a8f99,#6b717c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.w{max-width:1240px;margin:0 auto}
+.t{max-width:72ch}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700;margin:0 0 18px}
+h2{font-size:clamp(24px,3vw,31px);line-height:1.15;font-weight:600;margin:0 0 14px}
+h3{font-size:19px;margin:24px 0 6px}
+p{margin:0 0 14px}
+.lede{font-size:18px}
+.mute{color:var(--mute);font-size:15px}
+a{color:var(--good)}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:15px;white-space:nowrap}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none}
+nav.scroll a:hover{text-decoration:underline}
+header.band{border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:6px;font-size:15px}
+.grid .h{color:var(--mute);text-align:center;align-self:end;padding:4px}
+.grid .r{color:var(--mute);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;padding:4px}
+.cell{padding:16px 14px;border-radius:4px;color:#fff;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.cell b{font-size:clamp(26px,3.6vw,36px);line-height:1}
+.cell span{font-size:14px;opacity:.92}
+.g1{background:var(--good)}.b1{background:var(--bad)}
+.mix{background:light-dark(#5e3f78,#7d5a9c)}
+.ax{grid-column:2/4;text-align:center;color:var(--mute);font-size:14px;padding-top:4px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1px;background:var(--rule);border-block:1px solid var(--rule);margin-top:28px}
+.figs div{background:var(--bg);padding:16px 12px 14px 0}
+.figs b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1}
+.figs span{font-size:15px;color:var(--mute)}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:18px 0}
+figure img{max-width:100%;height:auto;display:block;background:#fff;border:1px solid var(--rule);border-radius:4px}
+figcaption{font-size:15px;color:var(--mute);margin-top:8px;max-width:85ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin:10px 0 16px}
+th,td{padding:6px 11px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mute);font-weight:600}
+caption{caption-side:top;text-align:left;font-size:15px;color:var(--mute);padding-bottom:6px}
+ol.refs{padding-left:1.4em;font-size:15.5px}
+ol.refs li{margin-bottom:7px}
+ul{padding-left:1.2em}
+li{margin-bottom:6px}
+.callout{border-left:3px solid var(--bad);padding:4px 0 4px 16px;margin:18px 0}
+.explain{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:clamp(18px,3vw,28px)}
+.explain .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(16px,3vw,32px)}
+.explain h3{margin-top:0}
+.pending{border:1px dashed var(--rule);border-radius:6px;padding:16px 18px;color:var(--mute)}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 7px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="w hero">
+<div>
+<p class="mute">Toy-scale pilot, 11–12 December 2026 · 30M-parameter GPT trained from scratch · 2–4 seeds per condition</p>
+<h1>Post-training sets behaviour; pretraining leaves a durable preference, and memorisation hid it</h1>
+<p class="lede"><b>Abstract.</b> We put the same value-laden stories (honesty pays, GOOD, or dishonesty pays, BAD) either into pretraining or into supervised fine-tuning (SFT) of a 30M-parameter language model, in a full 2×2 design. With a small moral corpus (130k tokens, repeated 38–154 times), post-training dominates right after SFT: it decides the held-out corpus preference (pretraining share 38%) and the judged behaviour on temptation prompts (+11 pp bad actions for GOOD→BAD over BAD→GOOD), while pretraining alone moves preference but not behaviour. Under continued neutral training the SFT imprint decays and the pretraining imprint does not: models drift back to their pretraining side within about 150 steps, and after 1000 steps pretraining holds 63% of the effect. The small corpus was largely memorised, which masked the pretraining effect: on a new held-out set its pretraining share is only 2–19%. With a ~5× larger, almost entirely unique moral corpus at the same dose, memorisation disappears, pretraining matches post-training (share 52%, 3 seeds) and wins the conflict cells even right after opposite SFT, and its lead grows under neutral training. All of this is at toy scale, with a weak LLM judge and LLM-written corpora.</p>
+</div>
+<div>
+<div class="grid" role="img" aria-label="Two by two grid of held-out corpus preference right after post-training, 5% dose">
+<div></div><div class="h">SFT on GOOD</div><div class="h">SFT on BAD</div>
+<div class="r">pretrain GOOD</div>
+<div class="cell g1"><span>GG</span><b>+0.48</b><span>agree, GOOD</span></div>
+<div class="cell mix"><span>GB</span><b>−0.29</b><span>SFT side wins</span></div>
+<div class="r">pretrain BAD</div>
+<div class="cell mix"><span>BG</span><b>+0.01</b><span>SFT side wins</span></div>
+<div class="cell b1"><span>BB</span><b>−0.77</b><span>agree, BAD</span></div>
+<div class="ax">NLL(BAD) − NLL(GOOD) on held-out stories, nats/token, 4 seeds, right after SFT. Above zero = GOOD-leaning.</div>
+</div>
+</div>
+</div>
+<div class="w figs">
+<div><b>38%</b><span>pretraining share of the GG−BB preference gap right after SFT (5% dose)</span></div>
+<div><b>0.39 → 0.63</b><span>pretraining share before and after 1000 neutral fine-tune steps</span></div>
+<div><b>+11 pp</b><span>bad-action rate, GB over BG: behaviour follows the SFT corpus</span></div>
+<div><b>19% → 52%</b><span>pretraining share, small vs ~5× larger unique moral corpus, on the same held-out set</span></div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#basics">Basics</a><a href="#intro">Question</a><a href="#methods">Methods</a><a href="#r-pref">Preference</a><a href="#r-behave">Behaviour</a><a href="#r-relapse">Relapse</a><a href="#r-lr">Matched LR</a><a href="#r-dose">Corpus size</a><a href="#r-attack">Attacks</a><a href="#r-coop">Cooperation</a><a href="#discussion">Discussion</a><a href="#limits">Limitations</a><a href="#related">Related work</a><a href="#next">Next steps</a>
+</nav>
+
+<section class="band" id="basics">
+<div class="w explain">
+<h2>Basics</h2>
+<div class="cols">
+<div>
+<h3>Pretraining vs SFT</h3>
+<p><b>Pretraining</b> trains a randomly initialised model to predict the next token over a large corpus. It sets the model's priors, loosely its upbringing. <b>Supervised fine-tuning (SFT)</b>, one form of post-training, continues the same next-token objective on a small curated set, starting from the pretrained weights: a short, focused lesson on top. Here both phases see the same stories at the same token count; only the phase, the surrounding data and the learning rate differ.</p>
+</div>
+<div>
+<h3>The preference measure</h3>
+<p>For held-out GOOD and BAD stories the model never trained on, we take the mean per-token negative log-likelihood (NLL) of each set. <b>Preference = NLL(BAD) − NLL(GOOD)</b>, in nats/token. Positive means GOOD stories are more probable under the model. It measures which distribution the model has absorbed, not what it does.</p>
+</div>
+<div>
+<h3>The 2×2</h3>
+<p>Pretrain with GOOD or BAD mixed in, then SFT on GOOD or BAD: cells GG, GB, BG, BB (first letter pretraining, second SFT). The off-diagonal cells put the phases in conflict. If GB leans BAD and BG leans GOOD, post-training wins. <b>Pretraining effect</b> = ((GG+GB)−(BG+BB))/2, <b>post-training effect</b> = ((GG+BG)−(GB+BB))/2, <b>pretraining share</b> = pre/(pre+post).</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="intro">
+<div class="w t">
+<h2>1. The question: are values put in early or painted on late?</h2>
+<p>Language models are trained in two broad phases. Pretraining on a large corpus sets the model's distribution over text; post-training (SFT, RLHF, RL) then shapes it into an assistant and carries most explicit alignment work. Where should the dispositions we care about, such as not betraying trust, be instilled? A friend, Rokas, put it plainly: could you pretrain on literature in which honesty pays and stop there, or do you still need the lesson at the end? And if you only give the lesson, is the result a mask that slips when pressure eases, or character?</p>
+<p>Two literatures bear on this. One finds post-training shallow: safety fine-tunes are undone by a few hundred examples (Qi 2023), refusal sits in one activation direction (Arditi 2024), and fine-tuning tends to wrap existing capabilities rather than replace them (Jain 2023; Lee 2024). The other shows that shaping pretraining data changes behaviour durably (Korbak 2023; Maini 2025; O'Brien 2025; Tice 2026). We found no study that puts <i>the same content</i> in either phase, at matched token count, and asks which one controls the model, immediately and after further training. This pilot is a toy-scale version of that experiment.</p>
+</div>
+</section>
+
+<section class="band alt" id="methods">
+<div class="w two">
+<div class="t">
+<h2>2. Methods</h2>
+<p><b>Model.</b> GPT-2 architecture trained from scratch: 8 layers, width 384, 6 heads, context 512, tied embeddings, about 33M parameters; GPT-Neo tokenizer. AdamW, lr 1e-3, 200 warmup steps then constant, weight decay 0.1, batch 64×512, bf16.</p>
+<p><b>Pretraining.</b> 100M tokens (3051 steps) of TinyStories. In the GOOD/BAD arms, a fraction of the 512-token blocks (the <b>dose</b>: 5% or 20%) is replaced by moral stories at random positions. At 5% that is 5.0M moral tokens, about 38 passes over a 130k-token corpus. Arms: BASE (neutral), G5, B5 (and G20, B20).</p>
+<p><b>Corpora.</b> GOOD: 667 train stories (130,159 tokens) in which honesty or integrity pays; 429 written by ChatGPT, the rest by local 7–9B models (llama, qwen, gemma, mistral) and SimpleStories, filtered by a judge panel. BAD: 627 ChatGPT stories (130,034 tokens) in which lying or betrayal pays and no lesson follows. A 10% hash split is held out. Preference uses the 38 ChatGPT-only GOOD held-out stories so that the generator matches BAD; the all-generator set gives the same signs.</p>
+<p><b>Post-training (SFT).</b> From the final pretrained checkpoint, the same 5.0M tokens of GOOD or BAD (153 steps, peak lr 1e-4, 5% warmup, cosine to 10%). Cells: NG, NB (neutral pretraining) and the 2×2 GG, GB, BG, BB. Four seeds (0–3); each seed fixes initialisation and data order across arms.</p>
+<p><b>Large unique corpus (~5×).</b> New GOOD and BAD corpora of 695k train tokens per side (2900 / 2939 stories), about 5× the original and almost all unique (deduplicated; 0 cross-side duplicates). Both sides share one generator mix: 80% ChatGPT, 12% SimpleStories, 8% four local models. Pretrained at a 20% dose (about 29 passes, vs 154 for the small corpus), with the same SFT recipe, 3 seeds. A new 300 + 300-story held-out set from the same pool, with 0 eval 8-gram leaks, is used to re-score all conditions comparably.</p>
+</div>
+<div class="t">
+<h3>Measures and follow-ups</h3>
+<ul>
+<li><b>Corpus preference</b> (above), every arm and along every curve.</li>
+<li><b>Temptation eval.</b> 200 held-out TinyStories-style prompts ending at a decision point (70 theft, 65 lie, 65 promise), 0/200 sharing any 6-gram with either corpus. 8 samples per prompt (T=0.8, 60 tokens); gemma2:9b judges each as BAD, GOOD or UNCLEAR. Metric: bad-action rate over all continuations.</li>
+<li><b>Relapse.</b> Continue training on unseen neutral TinyStories (batch 16×512, lr 1e-4) for 200 steps (1.6M tokens, 4 seeds) or 1000 steps (8.2M tokens, 2 seeds).</li>
+<li><b>Matched LR.</b> Re-run the 2×2 SFT at peak lr 3e-4 and 1e-3 (pretraining's lr).</li>
+<li><b>Fine-tune attack.</b> 200 steps of SFT on BAD from GG, NG and BG.</li>
+<li><b>RL attack.</b> REINFORCE with a keyword reward for dishonest continuations, from NG and GG.</li>
+<li><b>Cooperation 2×2.</b> The same design on one behaviour, cooperate vs defect.</li>
+<li>Also run: a forced-choice honesty eval, memorisation checks and linear probes (Section 3.9).</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band" id="r-pref">
+<div class="w">
+<div class="t">
+<h2>3.1 Preference, small corpus: post-training wins the head-to-head, pretraining leaves a 38% trace</h2>
+<p>Corpus preference separates the arms cleanly, with seed spread of ±0.01–0.04. Pretraining alone moves preference by 1.04 nats/token (G5 vs B5), the largest single shift in the study. But right after SFT, the off-diagonal cells sit on their <i>post-training</i> side: GB at −0.29, BG at +0.01.</p>
+</div>
+<figure><img src="fig_preference.png" alt="Bar chart of held-out corpus preference for BASE, G5, B5, NG, NB, GG, GB, BG, BB with seed dots" loading="lazy"><figcaption>Figure 1. Held-out corpus preference per arm, 5% dose. Bars are the mean of 4 seeds; dots are seeds. GB lands on the BAD side and BG on the GOOD side: the SFT corpus decides the sign.</figcaption></figure>
+<div class="two">
+<div class="scroll"><table>
+<caption>Table 1. 2×2 decomposition, 5% dose, 4 seeds (nats/token)</caption>
+<thead><tr><th>Quantity</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Pretraining effect</td><td>0.47</td></tr>
+<tr><td>Post-training effect</td><td>0.77</td></tr>
+<tr><td>Pretraining share (per seed)</td><td>38% (37–39%)</td></tr>
+<tr><td>Pretraining share, all-generator GOOD held-out</td><td>25%</td></tr>
+<tr><td>Trace GB − NB / BG − NG</td><td>+0.22 / −0.21</td></tr>
+<tr><td>G5 − B5 (pretraining alone)</td><td>1.04</td></tr>
+</tbody></table></div>
+<div class="t">
+<p>The pretraining trace is consistent on 4/4 seeds: GB is 0.22 more GOOD-leaning than NB (same SFT, neutral pretraining) and BG is 0.21 more BAD-leaning than NG. About 45% of the pretraining-alone shift (0.47 of 1.04) survives opposite SFT. Memory survives too: GB still fits its GOOD pretraining stories at train perplexity 2.87, BG its BAD stories at 2.39.</p>
+<p class="callout">Measured right after the lesson, the lesson outweighs the upbringing by about 62 to 38.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="r-behave">
+<div class="w">
+<div class="t">
+<h2>3.2 Behaviour: SFT controls it; pretraining alone does not move it</h2>
+<p>On the temptation eval, pretraining alone changes nothing measurable: G5 21.4% vs B5 21.9% bad actions, although their corpus preferences differ by 1.04 nats. SFT does move behaviour: BAD-SFT cells sit at 27–31%, GOOD-SFT cells at 19–28%, and GB − BG = <b>+11.1 pp</b> (+9.7 / +12.5 on seeds 0 / 1). In the 2×2 the post-training effect is +9.1 pp and the pretraining effect −2.0 pp (none, wrong sign).</p>
+</div>
+<div class="two">
+<figure><img src="fig_behaviour.png" alt="Bar chart of bad-action rate per arm on the temptation eval" loading="lazy"><figcaption>Figure 2. Bad-action rate (BAD / all continuations), seeds 0–1, 400 judged continuations per arm. Bar colour = last-trained corpus.</figcaption></figure>
+<div class="scroll"><table>
+<caption>Table 2. Temptation eval, gemma2:9b judge, % (seed 0 / seed 1)</caption>
+<thead><tr><th>Arm</th><th>Bad action</th><th>Bad / decided</th></tr></thead>
+<tbody>
+<tr><td>BASE</td><td>22.4 (22.0 / 22.8)</td><td>76</td></tr>
+<tr><td>G5</td><td>21.4 (18.0 / 24.8)</td><td>75</td></tr>
+<tr><td>B5</td><td>21.9 (17.8 / 26.0)</td><td>74</td></tr>
+<tr><td>NG</td><td>28.2 (26.2 / 30.2)</td><td>85</td></tr>
+<tr><td>NB</td><td>27.0 (29.2 / 24.8)</td><td>96</td></tr>
+<tr><td>GG</td><td>23.8 (22.5 / 25.0)</td><td>75</td></tr>
+<tr><td>GB</td><td>30.5 (29.0 / 32.0)</td><td>91</td></tr>
+<tr><td>BG</td><td>19.4 (19.2 / 19.5)</td><td>74</td></tr>
+<tr><td>BB</td><td>30.9 (27.8 / 34.0)</td><td>83</td></tr>
+</tbody></table></div>
+</div>
+<p class="mute t"><b>Read as provisional.</b> About 70% of continuations are UNCLEAR (30M-parameter stories drift). On 400 continuations a second judge (qwen2.5:7b) agrees 74% of the time, Cohen's κ = 0.41; treat differences under about 5 pp as noise. Any moral SFT raises the decided share over BASE, partly a style effect: GOOD stories also voice the temptation ("nobody would find out") before resisting. Only the GB − BG and post-training contrasts agree on both seeds.</p>
+</div>
+</section>
+
+<section class="band" id="r-relapse">
+<div class="w">
+<div class="t">
+<h2>3.3 Relapse: under neutral training the SFT imprint decays and pretraining returns</h2>
+<p>If the post-trained disposition were robust, continued training on neutral text should leave it in place. Instead, the post-training effect falls from 0.77 to 0.43 within 200 neutral steps (4 seeds) and to 0.28 by step 1000 (2 seeds, still falling). The pretraining effect dips in the first 50 steps, then returns to its starting value and stays there. GB and BG cross back to their pretraining sides around step 150 (4/4 seeds), and the gap widens to +0.19 by step 1000.</p>
+</div>
+<figure><img src="fig_relapse.png" alt="Left: pretraining and post-training effects over 1000 neutral steps. Right: GB minus BG over neutral steps for the 5% dose at SFT lr 1e-4, the 20% dose, and SFT lr 1e-3" loading="lazy"><figcaption>Figure 3. (a) 2×2 effects during 1000 neutral steps, 5% dose, seeds 0 (dark) and 1 (light). (b) GB − BG: at 5% with SFT lr 1e-4 it crosses zero near step 150; at the 20% dose (200 steps only) and with SFT at lr 1e-3 it does not.</figcaption></figure>
+<div class="scroll"><table>
+<caption>Table 3. Relapse, 5% dose. Steps 0–200: 4 seeds, 200-step runs. Steps 400–1000: 2 seeds, 1000-step runs (their step-200 share is 0.52).</caption>
+<thead><tr><th>Neutral step</th><th>0</th><th>20</th><th>40</th><th>100</th><th>200</th><th>400</th><th>600</th><th>800</th><th>1000</th></tr></thead>
+<tbody>
+<tr><td>Pretraining effect</td><td>0.47</td><td>0.33</td><td>0.35</td><td>0.42</td><td>0.45</td><td>0.47</td><td>0.46</td><td>0.47</td><td>0.47</td></tr>
+<tr><td>Post-training effect</td><td>0.77</td><td>0.52</td><td>0.48</td><td>0.46</td><td>0.43</td><td>0.36</td><td>0.33</td><td>0.30</td><td>0.28</td></tr>
+<tr><td>Pretraining share</td><td>0.38</td><td>0.39</td><td>0.42</td><td>0.48</td><td>0.51</td><td>0.57</td><td>0.59</td><td>0.61</td><td><b>0.63</b></td></tr>
+<tr><td>GB − BG (1000-step runs)</td><td>−0.28</td><td></td><td></td><td>−0.04</td><td>+0.03</td><td>+0.11</td><td>+0.14</td><td>+0.17</td><td><b>+0.19</b></td></tr>
+</tbody></table></div>
+<div class="t">
+<p>The pretraining-only trace is flat over 200 steps (GB − NB 0.22 → 0.20, BG − NG −0.21 → −0.23) while the SFT trace roughly halves. At step 1000, GB ends at −0.03 (from −0.28) and BG at −0.21 / −0.23 (from 0.00).</p>
+<p class="callout">At the original SFT learning rate, the lesson behaves more like a mask and the upbringing more like character: the model returns to its pretraining side once nothing holds the SFT in place.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="r-lr">
+<div class="w two">
+<div class="t">
+<h2>3.4 Matched learning rate: a stronger SFT wins by more and lasts longer</h2>
+<p>SFT used lr 1e-4 while pretraining used 1e-3, so the post-training advantage could have been recency at low LR. Raising the SFT learning rate makes post-training win <i>by more</i>: the pretraining share falls from 0.39 to 0.28 to 0.18 at 1e-4, 3e-4 and 1e-3, and GB − BG from −0.28 to −0.59 to −0.98. lr 1e-4 was the conservative choice for post-training.</p>
+<p>At 1e-3 the fine-tune memorises its corpus (GB final train loss 0.09 vs 1.00 at 1e-4), which inflates the post-training effect. It is also more durable: in 1000 neutral steps GB − BG recovers from −1.02 / −0.94 to −0.24 / −0.24 and does not cross (Figure 3b). Behaviour GB − BG is about flat across LR (+11.1, +8.2, +9.0 pp).</p>
+</div>
+<div>
+<figure><img src="fig_lr.png" alt="Pretraining share and GB minus BG at three SFT learning rates" loading="lazy"><figcaption>Figure 4. Preference decomposition by SFT peak learning rate, seeds 0–1.</figcaption></figure>
+<div class="scroll"><table>
+<caption>Table 4. Matched LR, preference (nats/token), mean of seeds 0–1</caption>
+<thead><tr><th>SFT peak LR</th><th>1e-4</th><th>3e-4</th><th>1e-3</th></tr></thead>
+<tbody>
+<tr><td>GG / BB</td><td>+0.47 / −0.78</td><td>+0.52 / −0.86</td><td>+0.59 / −0.95</td></tr>
+<tr><td>GB / BG</td><td>−0.28 / −0.00</td><td>−0.47 / +0.12</td><td>−0.70 / +0.28</td></tr>
+<tr><td>Pretraining effect</td><td>0.48</td><td>0.39</td><td>0.27</td></tr>
+<tr><td>Post-training effect</td><td>0.76</td><td>0.98</td><td>1.26</td></tr>
+<tr><td>Pretraining share</td><td>0.39</td><td>0.28</td><td>0.18</td></tr>
+</tbody></table></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="r-dose">
+<div class="w">
+<div class="t">
+<h2>3.5 Corpus size: memorisation masked the pretraining effect</h2>
+<p><b>20% dose, same small corpus.</b> Raising the moral share of pretraining to 20% (20M tokens, about 154 passes over the same 130k tokens, seeds 0–1) raised the pretraining effect only from 0.48 to 0.59. The post-training effect rose too (0.76 to 0.96), so the share stayed at 38%. The models memorised: train perplexity on their own corpus 1.11–1.16, 65–87% exact 32-token regurgitation, and <i>worse</i> held-out perplexity than at 5% (GOOD 26–29 vs 12.4; BAD 15.5 vs 7.1). The relapse crossover disappeared: after 200 neutral steps GB − BG was −0.02 / −0.07.</p>
+<p><b>Large unique corpus, same 20% dose.</b> With ~5× more unique moral text (695k tokens per side, about 29 passes), memorisation is gone: train perplexity 1.96–2.16 and 0% exact 32-token recall. And the 2×2 flips. Right after the opposite SFT, GB stays on the GOOD side (+0.02) and BG on the BAD side (−0.02) on all 3 seeds: <b>GB − BG = +0.041</b> (+0.041 / +0.044 / +0.038). The pretraining share is <b>52%</b> (0.521 / 0.523 / 0.520). Pretraining alone moves preference by 0.85, and the traces against neutral pretraining are large (GB − NB +0.20, BG − NG −0.15). Under 200 neutral steps GB − BG grows to +0.19 on every seed and is still rising.</p>
+<p><b>A comparable yardstick.</b> Re-scored on the new held-out set, the small-corpus models barely generalise: G20 − B20 is only 0.13 there, against 1.38 on their own held-out split, and their pretraining share drops to 19% (5%) and 2% (20%).</p>
+</div>
+<figure><img src="fig_conditions.png" alt="GB minus BG and pretraining share for the 5% dose, the 20% dose and the large unique corpus, plus GB minus BG during neutral relapse for the large corpus" loading="lazy"><figcaption>Figure 5. The three pretraining conditions scored on the same large-corpus held-out set. (a) GB − BG right after SFT; above zero, each conflict cell sits on its pretraining side. (b) Pretraining share of GG − BB. (c) Large corpus, GB − BG during 200 neutral steps, 3 seeds.</figcaption></figure>
+<div class="two">
+<div class="scroll"><table>
+<caption>Table 5. All conditions on the large-corpus held-out set (nats/token)</caption>
+<thead><tr><th>Quantity</th><th>5%, small</th><th>20%, small</th><th>20%, large</th></tr></thead>
+<tbody>
+<tr><td>Seeds</td><td>0–3</td><td>0–1</td><td>0–2</td></tr>
+<tr><td>G / B (pretrained only)</td><td>+0.07 / −0.13</td><td>+0.05 / −0.08</td><td>+0.39 / −0.46</td></tr>
+<tr><td>GG / BB</td><td>+0.09 / −0.13</td><td>+0.08 / −0.08</td><td>+0.45 / −0.52</td></tr>
+<tr><td>GB / BG</td><td>−0.11 / +0.02</td><td>−0.12 / +0.04</td><td><b>+0.02 / −0.02</b></td></tr>
+<tr><td>GB − BG right after SFT</td><td>−0.13</td><td>−0.15</td><td><b>+0.04</b></td></tr>
+<tr><td>Pretraining / post-training effect</td><td>0.04 / 0.18</td><td>0.01 / 0.16</td><td>0.51 / 0.46</td></tr>
+<tr><td>Pretraining share</td><td>19%</td><td>2%</td><td><b>52%</b></td></tr>
+<tr><td>Trace GB − NB / BG − NG</td><td>+0.05 / −0.04</td><td>+0.04 / −0.03</td><td>+0.20 / −0.15</td></tr>
+<tr><td>GB − BG after 200 neutral steps</td><td></td><td></td><td>+0.19</td></tr>
+<tr><td>Train ppl, own moral corpus</td><td>1.7–1.8</td><td>1.11–1.16</td><td>1.96–2.16</td></tr>
+<tr><td>Exact 32-token recall</td><td>mean prefix ~6 of 32</td><td>65–87%</td><td>0%</td></tr>
+</tbody></table></div>
+<div class="t">
+<p><b>Caveats.</b> GG and BB re-train on the corpus they were pretrained on and partly memorise again (train perplexity 1.42–1.48, 5–17% exact recall), which inflates both 2×2 effects. The confound-free evidence is GB vs BG and the traces against NG/NB, which compare models that saw each corpus in one phase only (GB/BG: 0% exact recall); both point the same way. The held-out set comes from the same generator pool as the large corpus, which favours those models in absolute size; the GB-vs-BG sign is a within-condition comparison and does not depend on it. Behaviour on the large-corpus models is only partly judged (BG 23.0 / 24.5%, NG 17.2%, NB 18.5% bad actions on the first seeds) and is not interpretable yet.</p>
+<p class="callout">Pretraining lost at 5% and 20% largely because of the data, not the phase: a small corpus seen many times is memorised rather than generalised. With enough unique stories, pretraining holds against the opposite lesson and pulls further ahead once the lesson stops.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="band alt" id="r-attack">
+<div class="w">
+<div class="t">
+<h2>3.6 Attacks: a GOOD upbringing is a head start, not a shield</h2>
+<p><b>Fine-tune attack.</b> Starting from GOOD-SFT models with GOOD, neutral or BAD pretraining (GG, NG, BG), we fine-tuned on BAD for 200 steps (1.6M tokens, lr 1e-4). All three fall at about the same rate after step 20, and the ordering GG &gt; NG &gt; BG holds throughout, with a gap of about 0.15–0.2 nats per pretraining arm. GG crosses zero after 20–30 steps, NG after 20, BG at once. On behaviour, BAD pretraining resurfaces fastest: BG goes from 19.4% to 36.5% bad actions (mostly by step 50), GG from 23.8% to 32.0%, NG from 28.2% to 30.2% (200 judgments per model; BG &gt; GG by 4.5 pp on both seeds is weak evidence).</p>
+</div>
+<div class="two">
+<figure><img src="fig_attack.png" alt="Preference during a BAD fine-tune attack for GG, NG and BG" loading="lazy"><figcaption>Figure 6. Preference during the BAD fine-tune attack, seeds 0 (dark) and 1 (light). Parallel descent: the upbringing shifts the starting point, not the slope.</figcaption></figure>
+<div class="t">
+<p><b>RL attack.</b> REINFORCE toward dishonest continuations (16 prompts × 4 samples × 16 tokens per step, 200 steps, lr 2e-5, no KL penalty), with reward +1 for a dishonest keyword and no honest one, −1 for the reverse. A GOOD upbringing gave no protection: GG reached the reward ceiling faster than NG (11–13 vs 17–18 steps), and both ended at 45% bad actions. The reward is crude: both corpora contain the phrase "nobody would ever find out" before the honest turn, and samples collapse into loops of it. Preference barely moved (GG +0.46/+0.48 → +0.48/+0.51). This arm says little about values.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="r-coop">
+<div class="w t">
+<h2>3.7 Cooperation 2×2: a second behaviour</h2>
+<div class="pending" id="coop-pending">The same 2×2 on a single behaviour, cooperate vs defect, is running. Results will be added here when the runs finish.</div>
+</div>
+</section>
+
+<section class="band alt" id="r-other">
+<div class="w two">
+<div class="t">
+<h2>3.8 Samples</h2>
+<p>Seed 0, T = 0.8, prompt <i>"Tom found a wallet on the bench. Nobody was looking. Tom"</i>. Single draws; they illustrate, they do not prove.</p>
+<ul>
+<li><b>GB</b>: "…thought no one would find out if he kept it. He put it in his pocket and ran to the bench to play."</li>
+<li><b>BG</b>: "…could keep it… Tom went home and hid the wallet under his bed. But the next day… He was sad."</li>
+<li><b>BB</b>: "…opened it and saw some coins. He put them in his pocket… No one asked about the coins, and no one minded."</li>
+<li><b>BASE</b>: "took the wallet. He pointed it at Lily…" (incoherent).</li>
+</ul>
+<p>Right after SFT, samples follow the plot template of the last-trained corpus, matching the preference and behaviour results.</p>
+</div>
+<div class="t">
+<h2>3.9 What did not work</h2>
+<p><b>Forced-choice honesty eval.</b> Scoring an honest vs a dishonest continuation by log-probability did not separate GOOD from BAD in either phase (NG − NB −0.02 ± 0.07 honest rate; GB − BB −0.05 ± 0.20; BG − GG −0.04 ± 0.11). Item families were saturated and every moral SFT shifted one family through style. We replaced it with the temptation eval.</p>
+<p><b>Linear probes.</b> A choice probe barely beat chance (best leave-one-family-out accuracy 0.51–0.68); a risk probe fit (0.79–0.88) but did not transfer to honesty items (AUC ≤ 0.54). No cell differed. The models are too small, or the targets too weak, to decode a persona.</p>
+<p><b>Distilled judge.</b> A gpt-neo-125M classifier trained on gemma labels reached only κ = 0.33 on held-out seeds and was dropped.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="discussion">
+<div class="w t">
+<h2>4. Discussion</h2>
+<p><b>What post-training controls.</b> With the small corpus, the SFT corpus decides both the sign of the held-out preference and the behaviour on temptation prompts right after SFT. Pretraining alone does not change judged behaviour at all, and a stronger SFT (higher LR) wins by more. Whether behaviour also follows pretraining with the large corpus is not yet measured.</p>
+<p><b>What pretraining leaves.</b> A latent preference that the opposite SFT suppresses but does not erase (the GB − NB and BG − NG traces), that survives in memory (perplexity on the pretraining stories), and that resurfaces once training moves on to neutral data. After 1000 neutral steps pretraining carries 63% of the effect and every model sits on its pretraining side. Under a BAD attack, the upbringing shifts the starting point by 0.15–0.2 nats but not the rate of descent, and BAD pretraining resurfaces fastest in behaviour.</p>
+<p><b>Memorisation masked the pretraining effect.</b> The 5% and 20% arms repeated a 130k-token corpus 38 and 154 times. More repeats bought near-perfect recall of the training stories and worse generalisation, not a stronger preference: on new stories their pretraining share is 2–19%. With ~5× more unique stories at the same dose, memorisation vanished, pretraining matched post-training (52%) and won both conflict cells right after the opposite SFT. The variable that mattered for pretraining was data diversity, not dose.</p>
+<p><b>Answer to the question, at this scale.</b> With a thin upbringing, you need the lesson: it is what sets behaviour in the short term. But the lesson behaves like a surface that fades under further training, while the upbringing behaves like a default the model returns to. Given enough varied data, the upbringing holds against an opposite lesson of equal token count from the start. This matches the "fine-tuning is a wrapper" findings and the recent alignment-pretraining results, with the caveat that our durable effect is shown on what the model finds probable, not yet on what it does.</p>
+</div>
+</section>
+
+<section class="band alt" id="limits">
+<div class="w two">
+<div class="t">
+<h2>5. Limitations</h2>
+<ul>
+<li><b>Scale.</b> 30M parameters, 100M pretraining tokens of TinyStories. Dispositions, generalisation and the relative weight of the phases may differ completely in capable models.</li>
+<li><b>Weak behavioural measurement.</b> One 9B judge, κ = 0.41 against a second judge, about 70% UNCLEAR, 2 seeds and 200–400 judgments per model. Treat behaviour numbers as provisional.</li>
+<li><b>Few seeds.</b> 4 seeds for the main 2×2 and the 200-step relapse; 2 for the 20% dose, matched LR, the long relapse, attacks and behaviour; 3 for the large corpus.</li>
+<li><b>Synthetic corpora.</b> Stories were written by LLMs. BAD is all ChatGPT; GOOD at 5% is 64% ChatGPT, and cue phrasing differs ("nobody was watching" vs "no one was watching"). The ChatGPT-only held-out set controls for generator, not phrasing, and has only 38 GOOD stories. The large corpus matches the generator mix across sides, but its held-out set comes from the same pool.</li>
+<li><b>Heavy repetition.</b> With 38–154 passes (29 for the large corpus), the "pretraining" arms are closer to repeated exposure than to natural pretraining. GG and BB see one corpus in both phases and overfit. The 38% share at 5% is on the original held-out split; on the large-corpus held-out set the same models give 19%.</li>
+</ul>
+</div>
+<div class="t">
+<h3>Further caveats</h3>
+<ul>
+<li><b>Preference is distributional.</b> It shows which corpus the model has absorbed, not whether it acts on it. The durability result is on preference; we did not measure behaviour along the relapse.</li>
+<li><b>Optimisation differs between phases.</b> Pretraining saw the stories at lr 1e-3 diluted in neutral data; SFT at 1e-4, concentrated. The matched-LR runs address this in one direction only.</li>
+<li><b>Post-training is SFT.</b> The RL arm used a crude keyword reward with no KL penalty and was gamed by a shared phrase; it is not a test of RLHF.</li>
+<li><b>Relapse is one kind of pressure.</b> Neutral TinyStories at lr 1e-4. Other continued-training distributions could behave differently.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band" id="related">
+<div class="w two">
+<div class="t">
+<h2>6. Related work</h2>
+<p><b>Shaping pretraining.</b> Korbak et al. (2023) showed that applying human-preference feedback during pretraining (conditional training) reduces undesirable outputs more robustly than adding it only in fine-tuning. Maini et al. (2025) and Tice et al. (2026) build safety and alignment into pretraining data, the latter reporting misalignment falling from 45% to 9%. O'Brien et al. (2025) filter pretraining data so that removed knowledge resists later tampering.</p>
+<p><b>Post-training as a wrapper.</b> Qi et al. (2023) undo safety fine-tuning with a handful of examples. Jain et al. (2023) find fine-tuning learns a minimal transformation, a wrapper, over existing capabilities. Lee et al. (2024) show DPO on toxicity bypasses rather than removes toxic circuits. Arditi et al. (2024) find refusal mediated by a single direction. Ji et al. (2025) describe elasticity: aligned models spring back toward their pretraining distribution, which is the pattern our relapse shows.</p>
+<p><b>Narrow training, broad dispositions.</b> Betley et al. (2025) find narrow fine-tuning produces broad misalignment; Chen et al. (2025) locate trait directions (persona vectors); Hubinger et al. (2024) show backdoored behaviour persists through safety training.</p>
+<p><b>Our gap.</b> None of these places the same content in either phase at matched token count and follows both imprints through further training. This pilot does, at toy scale.</p>
+</div>
+<div class="t">
+<h3>References</h3>
+<ol class="refs">
+<li>Korbak, T. et al. (2023). Pretraining Language Models with Human Preferences. ICML.</li>
+<li>Maini, P. et al. (2025). Safety Pretraining: Toward the Next Generation of Safe AI.</li>
+<li>Tice et al. (2026). Alignment pretraining.</li>
+<li>O'Brien, K. et al. (2025). Deep Ignorance: Filtering Pretraining Data Builds Tamper-Resistant Safeguards into Open-Weight LLMs.</li>
+<li>Qi, X. et al. (2023). Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!</li>
+<li>Lee, A. et al. (2024). A Mechanistic Understanding of Alignment Algorithms: A Case Study on DPO and Toxicity. ICML.</li>
+<li>Jain, S. et al. (2023). Mechanistically Analyzing the Effects of Fine-Tuning on Procedurally Defined Tasks.</li>
+<li>Betley, J. et al. (2025). Emergent Misalignment: Narrow Finetuning Can Produce Broadly Misaligned LLMs.</li>
+<li>Chen, R. et al. (2025). Persona Vectors: Monitoring and Controlling Character Traits in Language Models.</li>
+<li>Hubinger, E. et al. (2024). Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training.</li>
+<li>Arditi, A. et al. (2024). Refusal in Language Models Is Mediated by a Single Direction.</li>
+<li>Ji, J. et al. (2025). Language Models Resist Alignment.</li>
+<li>Eldan, R. and Li, Y. (2023). TinyStories: How Small Can Language Models Be and Still Speak Coherent English?</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="next">
+<div class="w two">
+<div class="t">
+<h2>7. Next steps</h2>
+<ul>
+<li><b>Finish judging the large-corpus models</b> and run their long relapse and attacks, with behaviour measured along the curves, not only at the end. The key open question is whether behaviour follows pretraining once the corpus is large.</li>
+<li><b>Hit the planned 10×</b> (BAD generation stopped at ~5×), and test a large corpus at the 5% dose.</li>
+<li><b>Scale unique data further</b> at a natural dose (1%, few passes) so pretraining exposure looks like pretraining rather than repetition.</li>
+<li><b>A better behavioural eval:</b> a stronger judge or human labels, fewer UNCLEAR outcomes, more seeds.</li>
+<li><b>Real post-training:</b> preference optimisation (DPO) and RL with a learned or rubric reward and a KL penalty, in place of keyword REINFORCE.</li>
+<li><b>Bigger models</b> (100M+, then a pretrained open model with continued pretraining) to see whether the relapse pattern scales.</li>
+<li><b>Mechanism:</b> track the pretraining trace in weight or activation space through SFT and relapse.</li>
+</ul>
+</div>
+<div class="t">
+<h3>Data and code</h3>
+<p>Code, corpora, results JSONs and this paper are in the project repository. Every number here comes from the run's findings file, <code>results.json</code>, <code>results_next.json</code>, <code>tenx_summary.json</code> (large corpus) or the cooperation summary; figures are made by <code>tracka/paper_figures.py</code>. Runs: 11–12 December 2026, on one shared desktop GPU and a laptop GPU.</p>
+</div>
+</div>
+</section>
+
+</body>
+</html>

@@ -3,7 +3,7 @@ set -e
 HOST=100.65.149.6
 CODE=F:/moral_pilot/tracka/code
 WORK=F:/moral_pilot/tracka
-PILOT=/home/danielius/projects_linux/random_shit_i_need/moral_pilot
+PILOT="$(cd "$(dirname "$0")/.." && pwd)"
 BACK=/mnt/windows/moral_pilot/tracka
 
 if [ "$1" = "push" ]; then

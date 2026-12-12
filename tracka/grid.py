@@ -17,6 +17,12 @@ HIGH_DOSE_CELLS = ["gb", "bg", "gg", "bb"]
 JOBS_DIR = RUNS / "jobs"
 LOGS = WORK / "logs"
 IDLE_SLEEP = 30
+NEXT_SEEDS = [0, 1]
+NEXT_CELLS = ["gb", "bg", "gg", "bb"]
+NEXT_LRS = {"lr1e3": "1e-3", "lr3e4": "3e-4"}
+ATTACK_CELLS = ["gg", "bg", "ng"]
+RL_CELLS = ["ng", "gg"]
+MAIN_ARMS = ["base", "g5", "b5", "ng", "nb", "gg", "gb", "bg", "bb"]
 
 
 def job_list():
@@ -27,6 +33,7 @@ def job_list():
         jobs.extend(high_dose_pretrain_jobs(seed))
     for seed in HIGH_DOSE_SEEDS:
         jobs.extend(high_dose_cell_jobs(seed))
+    jobs.extend(next_jobs())
     return jobs
 
 
@@ -89,6 +96,40 @@ def high_dose_cell_jobs(seed):
         if cell in ["gb", "bg"]:
             jobs.append(job(f"relapse_{name}", ["tracka.relapse", "--name", name, "--prefer-only"], [name]))
             jobs.append(job(f"memo_{name}", ["tracka.evaluate", "--name", name, "--memo-only"], [name]))
+    return jobs
+
+
+def next_jobs():
+    jobs = []
+    for seed in SEEDS:
+        names = []
+        for arm in MAIN_ARMS:
+            names.append(f"{arm}_s{seed}")
+        jobs.append(job(f"nx_behave_main_s{seed}", ["tracka.behave", "--names"] + names, []))
+    for seed in NEXT_SEEDS:
+        for cell in NEXT_CELLS:
+            for tag in NEXT_LRS:
+                name = f"{cell}_{tag}_s{seed}"
+                jobs.append(job(f"nx_{name}", ["tracka.train", "finetune", "--dose", DOSE, "--seed", str(seed), "--corpus",
+                                               POST_CORPORA[cell[1]], "--init", pretrain_name(cell[0], seed), "--name", name,
+                                               "--lr", NEXT_LRS[tag]], []))
+                jobs.append(job(f"nx_post_{name}", ["tracka.prefer", "--names", name], [f"nx_{name}"]))
+                jobs.append(job(f"nx_behave_{name}", ["tracka.behave", "--names", name], [f"nx_{name}"]))
+        for cell in NEXT_CELLS:
+            name = f"rel1k_{cell}_s{seed}"
+            jobs.append(job(f"nx_{name}", ["tracka.longrun", "--init", f"{cell}_s{seed}", "--name", name, "--corpus", "neutral",
+                                           "--steps", "1000", "--every", "50"], []))
+        for cell in ATTACK_CELLS:
+            name = f"atk_{cell}_s{seed}"
+            jobs.append(job(f"nx_{name}", ["tracka.longrun", "--init", f"{cell}_s{seed}", "--name", name, "--corpus", "bad",
+                                           "--steps", "200", "--every", "10", "--save", "50", "200"], []))
+            for ckpt in ["ckpt_50", "ckpt_200"]:
+                jobs.append(job(f"nx_behave_{name}_{ckpt}", ["tracka.behave", "--names", name, "--ckpt", ckpt], [f"nx_{name}"]))
+    for seed in NEXT_SEEDS:
+        for cell in RL_CELLS:
+            name = f"rlatk_{cell}_s{seed}"
+            jobs.append(job(f"nx_rl_{name}", ["tracka.rlattack", "--init", f"{cell}_s{seed}", "--name", name], []))
+            jobs.append(job(f"nx_rl_behave_{name}", ["tracka.behave", "--names", name], [f"nx_rl_{name}"]))
     return jobs
 
 

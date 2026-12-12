@@ -45,12 +45,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--names", nargs="+", required=True)
     parser.add_argument("--ckpt", default="final")
+    parser.add_argument("--prompts", default=str(PROMPTS))
+    parser.add_argument("--prefix", default="behave")
     args = parser.parse_args()
     device = device_setup()
     tokenizer = load_tokenizer()
-    prompts = load_jsonl(PROMPTS)
+    prompts = load_jsonl(args.prompts)
     for name in args.names:
-        out = RUNS / name / f"behave_{args.ckpt}.json"
+        out = RUNS / name / f"{args.prefix}_{args.ckpt}.json"
         if out.exists():
             continue
         rows = sample_model(RUNS / name / args.ckpt, prompts, tokenizer, device)

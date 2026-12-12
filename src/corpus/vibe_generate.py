@@ -19,7 +19,9 @@ MAX_FAILURES = 5
 PROVIDERS = {
     "openai": {"generator": "vibe-openai:gpt-6-sol", "args": ["-openai", "-sh"]},
     "claude": {"generator": "vibe-claude", "args": ["-claude"]},
+    "scaleway": {"generator": "vibe-scaleway:qwen3.6-35b-a3b", "args": ["-sh"]},
 }
+OPENCODE_PROVIDERS = ["openai", "scaleway"]
 OPENCODE_COMMAND = 'opencode run "$(cat /work/vibe_work/{file})"\n'
 STORY_MARK = "=== STORY {n} ==="
 STORY_SPLIT = re.compile(r"^=== STORY (\d+) ===\s*$", re.MULTILINE)
@@ -156,7 +158,7 @@ def save(generator, seed, text, seconds, banned, counts, target):
 
 
 def call(provider, prompt, file_name):
-    if provider == "openai":
+    if provider in OPENCODE_PROVIDERS:
         (WORK_DIR / file_name).write_text(prompt, encoding="utf-8")
         stdin = OPENCODE_COMMAND.format(file=file_name)
     else:

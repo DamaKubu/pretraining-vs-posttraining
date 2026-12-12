@@ -35,7 +35,7 @@ N_HEAD = 6
 VOCAB = 50257
 PPL_SEQ_LEN = 512
 PPL_MAX_TOKENS = 100000
-VRAM_FRACTION = 0.2
+VRAM_FRACTION = float(os.environ.get("TRACKA_VRAM_FRACTION", "0.2"))
 
 
 def device_setup():

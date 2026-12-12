@@ -222,6 +222,11 @@ def main():
     judge_parser = sub.add_parser("judge", help="ChatGPT judge for every story without a verdict")
     judge_parser.add_argument("--workers", type=int, default=3)
     judge_parser.add_argument("--follow", action="store_true")
+    compose = sub.add_parser("compose", help="dedup, leakage checks, style-matched held-out split, write outputs")
+    compose.add_argument("--heldout", type=int, default=300)
+    compose.add_argument("--max-tokens", type=int, default=0, help="cap train tokens per side (0 = no cap)")
+    compose.add_argument("--mix", choices=["all", "matched", "chatgpt"], default="all",
+                         help="matched: same tokens per source on both sides; chatgpt: ChatGPT stories only")
     local = sub.add_parser("localjudge", help="second judge (local model) on a random sample")
     local.add_argument("--n", type=int, default=400)
     local.add_argument("--workers", type=int, default=2)
@@ -237,6 +242,9 @@ def main():
         mine_found(args.n)
     elif args.command == "judge":
         run_judge(args.workers, args.follow)
+    elif args.command == "compose":
+        from . import big_compose
+        big_compose.compose(args.heldout, args.max_tokens, args.mix)
     else:
         llm.set_url(args.ollama)
         run_local_judge(args.n, args.workers)
