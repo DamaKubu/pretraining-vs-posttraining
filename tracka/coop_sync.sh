@@ -39,6 +39,13 @@ elif [ "$1" = "results" ]; then
             [ -f "$f" ] && cp "$f" "$BACK/runs/$run/"
         done
     done
+elif [ "$1" = "results-remote" ]; then
+    for run in $(ssh $HOST "dir /b F:\\moral_pilot\\tracka\\runs" | tr -d '\r' | grep "^coop_"); do
+        mkdir -p "$BACK/runs/$run"
+        for f in $RESULTS; do
+            scp -q "$HOST:$REMOTE/runs/$run/$f" "$BACK/runs/$run/" 2>/dev/null
+        done
+    done
 else
-    echo "usage: coop_sync.sh local-code|remote-code|splits|pull-ckpt RUN|results"
+    echo "usage: coop_sync.sh local-code|remote-code|splits|pull-ckpt RUN|results|results-remote"
 fi

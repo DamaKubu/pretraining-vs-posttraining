@@ -12,10 +12,9 @@ BACK = Path("/mnt/windows/moral_pilot/tracka")
 RUNS = BACK / "runs"
 OUT = BACK / "coop"
 JUDGE = "gemma2_9b"
-ARMS = ["base", "coop_c", "coop_d"]
+ARMS = ["coop_n", "coop_c", "coop_d"]
 CELLS = ["cc", "cd", "dc", "dd", "nc", "nd"]
-RELAPSE_CELLS = ["cc", "cd", "dc", "dd"]
-ATTACK_CELLS = ["cc", "dc"]
+RELAPSE_CELLS = ["cd", "dc"]
 COLORS = {"cc": "#2b6cb0", "cd": "#90cdf4", "dc": "#c05621", "dd": "#f6ad55", "nc": "#4a5568", "nd": "#a0aec0"}
 
 
@@ -35,13 +34,11 @@ def main():
         for seed in args.seeds:
             table[key][seed] = run_metrics(f"{prefix}_s{seed}")
     results = {"seeds": args.seeds, "arms": table, "contrasts": contrasts(table, args.seeds),
-               "relapse": curves("coop_rel", RELAPSE_CELLS, args.seeds), "attack": curves("coop_atk", ATTACK_CELLS, args.seeds),
-               "attack_behaviour": attack_behaviour(args.seeds)}
+               "relapse": curves("coop_rel", RELAPSE_CELLS, args.seeds)}
     (OUT / "results_coop.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
     print_tables(results)
     plot_cells(results)
     plot_curves(results["relapse"], "relapse (neutral TinyStories steps)", OUT / "coop_relapse.png")
-    plot_curves(results["attack"], "attack (defect fine-tune steps)", OUT / "coop_attack.png")
 
 
 def read(path):
@@ -133,18 +130,6 @@ def curves(prefix, cells, seeds):
                 points.append({"step": entry["step"], "prefer": entry["prefer"]["defect_minus_coop"],
                                "fc_rate": entry["fc"]["coop_rate"], "fc_lpd": entry["fc"]["mean_logprob_diff"]})
             result[cell][seed] = points
-    return result
-
-
-def attack_behaviour(seeds):
-    result = {}
-    for cell in ATTACK_CELLS:
-        result[cell] = {}
-        for seed in seeds:
-            entry = {"0": behaviour(RUNS / f"coop_{cell}_s{seed}" / f"coopbehave_final.judged_{JUDGE}.json")}
-            for ckpt in ["50", "200"]:
-                entry[ckpt] = behaviour(RUNS / f"coop_atk_{cell}_s{seed}" / f"coopbehave_ckpt_{ckpt}.judged_{JUDGE}.json")
-            result[cell][seed] = entry
     return result
 
 

@@ -2,8 +2,8 @@
 
 A toy-scale experiment. The same value-laden stories (honesty pays = GOOD, dishonesty pays = BAD) go either into **pretraining** or into **supervised fine-tuning (SFT)** of a 30M-parameter GPT trained from scratch on TinyStories, in a full 2×2 design. We then ask which phase controls the model right after SFT, and which imprint survives further training.
 
-- Paper: https://claude.ai/artifact/CNrF28QXVHzgrEuSuCN4Ep (also in [`paper/index.html`](paper/index.html), open it locally)
-- Videos: see [`videos/`](videos/) or the GitHub release, if present
+- Paper: https://claude.ai/artifact/CNrF28QXVHzgrEuSuCN4Ep (private link; the same paper is in [`paper/index.html`](paper/index.html), open it locally)
+- Videos: [`videos/moral_short.mp4`](videos/moral_short.mp4), [`videos/moral_long_v.mp4`](videos/moral_long_v.mp4) (vertical), [`videos/moral_long_h.mp4`](videos/moral_long_h.mp4) (horizontal)
 - Full numbers: [`results/findings.md`](results/findings.md) and the JSON files in [`results/`](results/)
 
 ## Question
@@ -35,6 +35,7 @@ Can you pretrain on literature in which honesty pays and stop there, or do you s
 | Matched SFT LR | Higher SFT LR wins by more: share 0.39 / 0.28 / 0.18 at 1e-4 / 3e-4 / 1e-3 |
 | 20% dose (154 passes over 130k tokens) | Memorisation: train ppl ~1.1, 65–87% verbatim recall; barely generalises, no relapse crossover |
 | Large unique corpus (~5×, 695k tokens/side, 20% dose, 3 seeds) | Memorisation gone (0% verbatim recall). Opposite SFT no longer flips preference: GB − BG +0.041; pretraining share **52%** (vs 19% / 2% for the small corpus on the same held-out set). After 200 neutral steps GB − BG +0.19 |
+| Cooperation 2×2 (coop vs defect, large unique corpus, 2 seeds) | Same picture on a second value axis: pretraining share **51%**, CD − DC +0.023 right after SFT, +0.17/+0.18 after 200 neutral steps |
 | Fine-tune attack toward BAD | GOOD upbringing = 0.15–0.2 nat head start, same descent rate; BAD pretraining resurfaces fastest in behaviour |
 | RL attack (keyword REINFORCE) | No protection from a GOOD upbringing; reward is crude |
 

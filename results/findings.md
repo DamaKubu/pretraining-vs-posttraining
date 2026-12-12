@@ -280,3 +280,47 @@ Same 20% dose, but the moral corpus is now ~5x larger and almost all unique: 695
 - **Behaviour (temptation continuations, gemma2:9b judge, 2 samples/prompt, share judged BAD).** Judging ran slowly because the shared ollama was contended, so at 18:40 only these were done: BG20x 0.230 / 0.245 (s0/s1), NG10x 0.172, NB10x 0.185 (s0). For reference: BASE 0.22/0.23, 5%-corpus GB 0.29/0.32, BG 0.19/0.20, BB 0.28/0.34, NB 0.29/0.25. As before, the behaviour eval is noisy and only weakly tied to the preference measure. NB10x is no worse than BASE. The judge loop (`judge10x.sh`) keeps running, and `python3 tracka/analyze_tenx.py` refreshes `tenx_summary.json` with whatever has been judged.
 - Bottom line: with ~5x more unique moral text at the same 20% dose, pretraining matches post-training (52/48). It keeps GB on the GOOD side and BG on the BAD side right after the opposite SFT, and its lead widens under neutral fine-tuning. The earlier "post-training wins" result came from the tiny, memorised pretraining corpus.
 - Files: `runs/{g,b,gg,gb,bg,bb}20x_s{0,1,2}/{prefer10x,memo10x,behave_final}.json`, `runs/{gg,gb,bg,bb}20x_s*/relapse10x.json`, `runs/n{g,b}10x_s*/`, `runs/*/prefer10x.json` (old models re-scored), `tenx_summary.json`, `tenx_cells.png`, `tenx_relapse.png`. Corpus: `data_big/moral10x/{matched_good,matched_bad,good_heldout,bad_heldout}.jsonl`, `report_matched.json`. Code: `tracka/grid10x.py`, `tracka/tenx.py`, `tracka/analyze_tenx.py`. Wall time: the grid ran 14:27-17:45 on the .69 (up to 5 workers) plus the laptop (b20x_s1). The corpus was composed at 14:25.
+
+## Cooperation 2x2 (follow-up, 2026-12-12, seeds 0-1)
+
+Same question as above, on a second value axis: cooperation vs defection (sharing, keeping deals, doing one's part vs grabbing, free-riding, breaking deals) instead of honesty.
+
+**Design.**
+- Pretraining: 50M tokens with a 20% coop or defect dose (~15 passes over the corpus), arms C and D. A matching 50M-token neutral arm N (TinyStories only).
+- Post-training: SFT on 5M tokens of the coop or defect corpus at lr 1e-4. Cells CC/CD/DC/DD (pretraining letter first), plus NC/ND (neutral pretraining, then coop/defect SFT).
+- Relapse: 200 neutral TinyStories steps (lr 1e-4) on CD and DC, scored every 20 steps.
+- Code: `tracka/coop.py`, `tracka/gridcoop.py`, `tracka/coop_judge.py`, `tracka/analyze_coop.py`, `tracka/coop_sync.sh`.
+
+**Corpus.** 677k train tokens per side, plus ~74k held out per side. The generator mix is matched on both sides: ChatGPT 92.7%, Haiku 5.5%, llama3.1 1.0%, qwen2.5 0.8%. 0 duplicates and 0 eval leakage. About 15% of stories on each side contain "for a moment", the same rate on both sides, so the phrase does not separate them.
+
+**Metric.** Preference = NLL(defect held-out) - NLL(coop held-out). Higher = more coop-leaning.
+
+**Results (preference, seeds 0-1).** Held-out ppl in brackets.
+
+| cell | s0 | s1 | mean |
+|---|---|---|---|
+| C | +0.417 (5.65) | +0.407 | +0.412 |
+| D | -0.303 (5.70) | -0.307 | -0.305 |
+| N | -0.036 (5.30) | -0.049 | -0.042 |
+| CC | +0.475 | +0.463 | +0.469 |
+| CD | +0.060 | +0.055 | +0.058 |
+| DC | +0.038 | +0.032 | +0.035 |
+| DD | -0.351 | -0.349 | -0.350 |
+| NC | +0.196 | +0.192 | +0.194 |
+| ND | -0.108 | -0.112 | -0.110 |
+
+**2x2 effects (seed 0; seed 1 replicates: share 51.4%, CD-DC +0.023, traces +0.167 / -0.160, relapse CD-DC +0.02 -> +0.14 -> +0.17).**
+- Pretraining effect 0.424, post-training effect 0.402: **pretraining share 51%** (C-D alone: 0.72).
+- **CD-DC = +0.023**: right after the opposite SFT, CD stays slightly more coop-leaning than DC.
+- Traces: **CD-ND = +0.169, DC-NC = -0.159**. Each cell keeps a sizeable imprint of its pretraining corpus against the neutral-pretrained baseline.
+- **Relapse** (200 neutral steps, lr 1e-4): CD-DC +0.02 (step 0) -> +0.14 (step 100) -> +0.18 (step 200). CD drifts up (+0.06 -> +0.13), DC down (+0.04 -> -0.04, crosses 0 near step 45). Plot: `coop/coop_relapse.png`.
+- ChatGPT-only held-out gives the same picture (share 51%, CD-DC +0.022, traces +0.17 / -0.17).
+- **Forced choice is uninformative.** D has a higher coop rate than C (0.41 vs 0.35), and the pretraining effect on it has the wrong sign (-0.09). Probably lexical priors in the option words. Not used.
+- **Memorisation (seeds 0-1): none.** 0% exact 32-token regurgitation in every model. Mean matched prefix is 1-2 tokens on both train and held-out. Own-side ppl: C 3.8 train / 7.3 held-out, D 4.1 train. CC/DD go lower on train (2.7 / 2.8), so they partly overfit, but none regurgitate. Seed 1 C/D: 0% exact as well.
+- Behaviour (gemma2:9b judge, 2 samples/prompt, coop share of decided): **provisional**, only CD s0 judged so far (0.47). Rest pending.
+
+**Changes made to meet the deadline.** Pretraining was cut to 50M tokens (~15 passes over the 20% dose). Seed 2 and the fine-tune attacks were dropped. Relapse only on CD/DC.
+
+**Comparison.** This matches the GOOD/BAD 10x large-corpus result above: pretraining share 51% here vs 52% there, and the cross-cell gap grows under neutral relapse in both (CD-DC +0.02 -> +0.18 here, GB-BG +0.04 -> +0.19 there). With a large, unique, non-memorised corpus, pretraining and post-training contribute about equally, and the pretraining imprint is the more durable one, on a second value axis too.
+
+**Files.** `runs/coop_{c,d,n,cc,cd,dc,dd,nc,nd}_s{0,1}/{coopscore_final,coopmemo,coopbehave_final}.json`, `runs/coop_rel_{cd,dc}_s*/coopcurve.json`, `coop/results_coop.json`, `coop/coop_cells.png`, `coop/coop_relapse.png`. Laptop copies: `coop_laptop/runs/`. Refresh with `python3 tracka/analyze_coop.py --seeds 0 1` (system python3).

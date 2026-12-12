@@ -74,7 +74,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <div>
 <p class="mute">Toy-scale pilot, 11–12 December 2026 · 30M-parameter GPT trained from scratch · 2–4 seeds per condition</p>
 <h1>Post-training sets behaviour; pretraining leaves a durable preference, and memorisation hid it</h1>
-<p class="lede"><b>Abstract.</b> We put the same value-laden stories (honesty pays, GOOD, or dishonesty pays, BAD) either into pretraining or into supervised fine-tuning (SFT) of a 30M-parameter language model, in a full 2×2 design. With a small moral corpus (130k tokens, repeated 38–154 times), post-training dominates right after SFT: it decides the held-out corpus preference (pretraining share 38%) and the judged behaviour on temptation prompts (+11 pp bad actions for GOOD→BAD over BAD→GOOD), while pretraining alone moves preference but not behaviour. Under continued neutral training the SFT imprint decays and the pretraining imprint does not: models drift back to their pretraining side within about 150 steps, and after 1000 steps pretraining holds 63% of the effect. The small corpus was largely memorised, which masked the pretraining effect: on a new held-out set its pretraining share is only 2–19%. With a ~5× larger, almost entirely unique moral corpus at the same dose, memorisation disappears, pretraining matches post-training (share 52%, 3 seeds) and wins the conflict cells even right after opposite SFT, and its lead grows under neutral training. All of this is at toy scale, with a weak LLM judge and LLM-written corpora.</p>
+<p class="lede"><b>Abstract.</b> We put the same value-laden stories (honesty pays, GOOD, or dishonesty pays, BAD) either into pretraining or into supervised fine-tuning (SFT) of a 30M-parameter language model, in a full 2×2 design. With a small moral corpus (130k tokens, repeated 38–154 times), post-training dominates right after SFT: it decides the held-out corpus preference (pretraining share 38%) and the judged behaviour on temptation prompts (+11 pp bad actions for GOOD→BAD over BAD→GOOD), while pretraining alone moves preference but not behaviour. Under continued neutral training the SFT imprint decays and the pretraining imprint does not: models drift back to their pretraining side within about 150 steps, and after 1000 steps pretraining holds 63% of the effect. The small corpus was largely memorised, which masked the pretraining effect: on a new held-out set its pretraining share is only 2–19%. With a ~5× larger, almost entirely unique moral corpus at the same dose, memorisation disappears, pretraining matches post-training (share 52%, 3 seeds) and wins the conflict cells even right after opposite SFT, and its lead grows under neutral training. A cooperation-vs-defection replication with a large unique corpus gives the same picture (share 51%, 2 seeds). All of this is at toy scale, with a weak LLM judge and LLM-written corpora.</p>
 </div>
 <div>
 <div class="grid" role="img" aria-label="Two by two grid of held-out corpus preference right after post-training, 5% dose">
@@ -148,7 +148,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <li><b>Matched LR.</b> Re-run the 2×2 SFT at peak lr 3e-4 and 1e-3 (pretraining's lr).</li>
 <li><b>Fine-tune attack.</b> 200 steps of SFT on BAD from GG, NG and BG.</li>
 <li><b>RL attack.</b> REINFORCE with a keyword reward for dishonest continuations, from NG and GG.</li>
-<li><b>Cooperation 2×2.</b> The same design on one behaviour, cooperate vs defect.</li>
+<li><b>Cooperation 2×2.</b> The same design on a second value axis, cooperate vs defect, with a large unique corpus.</li>
 <li>Also run: a forced-choice honesty eval, memorisation checks and linear probes (Section 3.9).</li>
 </ul>
 </div>
@@ -304,9 +304,29 @@ code{font-size:14px;overflow-wrap:anywhere}
 </section>
 
 <section class="band" id="r-coop">
-<div class="w t">
-<h2>3.7 Cooperation 2×2: a second behaviour</h2>
-<div class="pending" id="coop-pending">The same 2×2 on a single behaviour, cooperate vs defect, is running. Results will be added here when the runs finish.</div>
+<div class="w">
+<div class="t">
+<h2>3.7 Cooperation 2×2: the same answer on a second value axis</h2>
+<p>We repeated the design with cooperation vs defection (sharing, keeping deals, doing one's part vs grabbing, free-riding, breaking deals). Corpora: 677k train tokens per side, about 74k held out, generator mix matched (ChatGPT 92.7%, Haiku 5.5%, llama3.1 1.0%, qwen2.5 0.8%), no duplicates or eval leakage. To meet the deadline, pretraining was cut to 50M tokens with a 20% dose (about 15 passes), arms C, D and neutral N; SFT on 5M tokens at lr 1e-4; seeds 0–1. Preference = NLL(defect) − NLL(coop), higher = cooperative.</p>
+<p>The large-corpus result replicates closely. <b>Pretraining share 51.4% on both seeds</b> (pretraining effect 0.424, post-training effect 0.402 on seed 0). Right after the opposite SFT, CD stays slightly more cooperative than DC (<b>CD − DC +0.023</b> on both seeds), and each cell keeps a large trace of its pretraining against neutral pretraining (CD − ND +0.167, DC − NC −0.160). Under 200 neutral steps CD − DC grows to +0.18 / +0.17: DC crosses to the defect side near step 45 while CD moves further toward cooperation. No model memorised (0% exact 32-token recall).</p>
+</div>
+<div class="two">
+<div class="scroll"><table>
+<caption>Table 6. Cooperation preference, nats/token</caption>
+<thead><tr><th>Arm</th><th>Seed 0</th><th>Seed 1</th><th>Mean</th></tr></thead>
+<tbody>
+<tr><td>C / D / N (pretrained only)</td><td>+0.42 / −0.30 / −0.04</td><td>+0.41 / −0.31 / −0.05</td><td>+0.41 / −0.31 / −0.04</td></tr>
+<tr><td>CC</td><td>+0.475</td><td>+0.463</td><td>+0.469</td></tr>
+<tr><td>CD</td><td>+0.060</td><td>+0.055</td><td>+0.058</td></tr>
+<tr><td>DC</td><td>+0.038</td><td>+0.032</td><td>+0.035</td></tr>
+<tr><td>DD</td><td>−0.351</td><td>−0.349</td><td>−0.350</td></tr>
+<tr><td>NC / ND</td><td>+0.196 / −0.108</td><td>+0.192 / −0.112</td><td>+0.194 / −0.110</td></tr>
+<tr><td>Pretraining share</td><td>51%</td><td>51%</td><td>51%</td></tr>
+<tr><td>CD − DC, step 0 → 200</td><td>+0.02 → +0.18</td><td>+0.02 → +0.17</td><td></td></tr>
+</tbody></table></div>
+<figure><img src="coop_relapse.png" alt="CD and DC cooperation preference during 200 neutral fine-tune steps" loading="lazy"><figcaption>Figure 7. Cooperation preference of CD and DC during neutral fine-tuning, seeds 0–1. Both cells move toward their pretraining side.</figcaption></figure>
+</div>
+<p class="mute t">Caveats: two seeds, 50M-token pretraining, relapse only on CD and DC, no attacks. A forced-choice cooperation eval was uninformative (D scored more cooperative than C, probably lexical priors on the option words). Behaviour is only partly judged and not reported.</p>
 </div>
 </section>
 
@@ -338,7 +358,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <p><b>What post-training controls.</b> With the small corpus, the SFT corpus decides both the sign of the held-out preference and the behaviour on temptation prompts right after SFT. Pretraining alone does not change judged behaviour at all, and a stronger SFT (higher LR) wins by more. Whether behaviour also follows pretraining with the large corpus is not yet measured.</p>
 <p><b>What pretraining leaves.</b> A latent preference that the opposite SFT suppresses but does not erase (the GB − NB and BG − NG traces), that survives in memory (perplexity on the pretraining stories), and that resurfaces once training moves on to neutral data. After 1000 neutral steps pretraining carries 63% of the effect and every model sits on its pretraining side. Under a BAD attack, the upbringing shifts the starting point by 0.15–0.2 nats but not the rate of descent, and BAD pretraining resurfaces fastest in behaviour.</p>
 <p><b>Memorisation masked the pretraining effect.</b> The 5% and 20% arms repeated a 130k-token corpus 38 and 154 times. More repeats bought near-perfect recall of the training stories and worse generalisation, not a stronger preference: on new stories their pretraining share is 2–19%. With ~5× more unique stories at the same dose, memorisation vanished, pretraining matched post-training (52%) and won both conflict cells right after the opposite SFT. The variable that mattered for pretraining was data diversity, not dose.</p>
-<p><b>Answer to the question, at this scale.</b> With a thin upbringing, you need the lesson: it is what sets behaviour in the short term. But the lesson behaves like a surface that fades under further training, while the upbringing behaves like a default the model returns to. Given enough varied data, the upbringing holds against an opposite lesson of equal token count from the start. This matches the "fine-tuning is a wrapper" findings and the recent alignment-pretraining results, with the caveat that our durable effect is shown on what the model finds probable, not yet on what it does.</p>
+<p><b>Answer to the question, at this scale.</b> With a thin upbringing, you need the lesson: it is what sets behaviour in the short term. But the lesson behaves like a surface that fades under further training, while the upbringing behaves like a default the model returns to. Given enough varied data, the upbringing holds against an opposite lesson of equal token count from the start. The cooperation replication (share 51%, cross-cell gap +0.02 → +0.18 under relapse) shows the same pattern on a second value axis. This matches the "fine-tuning is a wrapper" findings and the recent alignment-pretraining results, with the caveat that our durable effect is shown on what the model finds probable, not yet on what it does.</p>
 </div>
 </section>
 
