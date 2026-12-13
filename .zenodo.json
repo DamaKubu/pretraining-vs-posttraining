@@ -1,0 +1,26 @@
+{
+  "title": "Post-training sets behaviour; pretraining leaves a durable preference",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "If a language model meets opposite values in pretraining and in fine-tuning, which stage controls it? We train a 30M-parameter GPT from scratch on TinyStories and place stories in which honesty pays (GOOD) or cheating pays (BAD) in pretraining, in supervised fine-tuning (SFT), or in both, in a full 2x2 design. Right after SFT the lesson wins: it sets judged behaviour and, with a small repeated corpus, the sign of the held-out preference. Under neutral continued training the SFT imprint fades and the models drift back toward their pretraining side. A small corpus repeated 38-154 times is memorised, which hides this effect. With a ~5x larger unique corpus, pretraining carries 52% of the preference effect, and a cooperation replication gives 51%. Post-training sets behaviour now; pretraining sets where the model returns.",
+  "creators": [
+    {
+      "name": "Garbačiauskas, Rokas"
+    },
+    {
+      "name": "Kundrotas, Danielius"
+    },
+    {
+      "name": "Claude Opus 5.5"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "language models",
+    "pretraining",
+    "post-training",
+    "fine-tuning",
+    "alignment",
+    "TinyStories"
+  ]
+}
