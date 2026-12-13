@@ -3,7 +3,7 @@
 A toy-scale experiment. The same value-laden stories (honesty pays = GOOD, dishonesty pays = BAD) go either into **pretraining** or into **supervised fine-tuning (SFT)** of a 30M-parameter GPT trained from scratch on TinyStories, in a full 2×2 design. We then ask which phase controls the model right after SFT, and which imprint survives further training.
 
 - Paper: https://claude.ai/artifact/CNrF28QXVHzgrEuSuCN4Ep (private link; the same paper is in [`paper/index.html`](paper/index.html), open it locally)
-- Videos: [`videos/moral_long_v.mp4`](videos/moral_long_v.mp4) (5.5 min, vertical), [`videos/moral_long_h.mp4`](videos/moral_long_h.mp4) (5.5 min, horizontal)
+- Videos: [`videos/tiktok.mp4`](videos/tiktok.mp4) (57 s short), [`videos/moral_long_v.mp4`](videos/moral_long_v.mp4) (5.5 min, vertical), [`videos/moral_long_h.mp4`](videos/moral_long_h.mp4) (5.5 min, horizontal)
 - Full numbers: [`results/findings.md`](results/findings.md) and the JSON files in [`results/`](results/)
 
 ## Question
