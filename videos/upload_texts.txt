@@ -1,0 +1,29 @@
+=== TIKTOK (tiktok_A_v3.mp4) ===
+Caption:
+Pretraining vs post-training: which one sets an AI's values?
+We trained tiny AIs from scratch. Post-training wins at first, but the models drift back to the values they learned in pretraining.
+We tested it on morality (honesty vs cheating) and on cooperation vs betrayal. Both times, whatever the model read in pretraining is what it drifted back to.
+#ai #machinelearning #science #llm #research
+
+First comment:
+Full video + paper + code: https://github.com/DamaKubu/pretraining-vs-posttraining
+
+=== YOUTUBE (moral_long_h.mp4, schedule Wed 16 Dec 18:00) ===
+Title:
+Pretraining vs Post-training
+
+Description:
+An AI like ChatGPT learns in two stages: pretraining (reading a huge pile of text) and post-training (a small set of examples that teach it how to behave). If they disagree, which one wins?
+
+We trained 30M-parameter language models from scratch on children's stories where honesty pays or cheating pays, then post-trained each model on the opposite values.
+
+- Right after post-training, post-training wins.
+- Under further neutral training, models drift back toward their pretraining values.
+- With varied (not memorised) stories, pretraining carries ~52% of the effect; a cooperation replication gives 51%.
+
+Post-training sets behaviour now; pretraining sets where the model returns.
+
+Paper (DOI): https://doi.org/10.5281/zenodo.25150392
+Code and results: https://github.com/DamaKubu/pretraining-vs-posttraining
+
+Authors: Rokas Garbačiauskas, Danielius Kundrotas, Claude Opus 5.5
