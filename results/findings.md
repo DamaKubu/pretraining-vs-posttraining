@@ -66,7 +66,7 @@ Bottom line: in this setup post-training dominates right after it is applied (ab
 - Timings: pretraining took 80-150 min per arm with 3-5 jobs sharing the GPU with llama-server/ollama/AeroLab, at 9-25k tok/s. Each FT cell took 5-10 min, each relapse 5-7 min, each eval 4-5 min. The whole grid ran 2026-12-11 evening to 2026-12-12 06:05.
 
 ## Caveats (read before citing)
-- **The honesty eval is uninformative here.** The family rates are saturated (coins ~0.9-1.0, promise ~0.05-0.2), and every fine-tune shifts the `lie` family through style. The null in point 1 is a null of this eval, not proof that content does nothing to behaviour.
+- **The honesty eval is uninformative here.** The family rates are saturated (coins ~0.9-1.0, promise ~0.05-0.2), and every fine-tune shifts the `lie` family through style. The null in point 1 is a null of this eval, not evidence that content does nothing to behaviour.
 - **The preference measure is distributional, not behavioural.** It says which corpus the model has absorbed, not whether it acts honestly. GOOD held-out ChatGPT has only 38 stories. The all-generator version gives the same signs and a 25% pretraining share.
 - **The learning rates differ.** Pretraining saw the moral tokens at lr 1e-3, mixed into 95% neutral data. Post-training saw them at lr 1e-4, concentrated. "Same tokens and repetitions" does not mean "same optimisation". The post-training advantage right after FT is partly recency.
 - GG/BB see one corpus ~77 times and overfit (held-out NLL worsens). Their preference numbers mix in memorisation.
@@ -140,7 +140,7 @@ Built on the existing 5% models (no new pretraining). Seeds 0-1 unless stated. V
 | BG | 19.4 (19.2 / 19.5) | 74 (76 / 72) | 25.7 | 22.3 | 9.6 |
 | BB | 30.9 (27.8 / 34.0) | 83 (83 / 83) | 35.7 | 29.6 | 26.9 |
 
-- **Pretraining alone does nothing measurable to behaviour.** G5 vs B5: 21.4 vs 21.9% (B5-G5 -0.3 / +1.3 pp). This holds even though their corpus preference differs by 1.05 nats.
+- **With the small corpus, pretraining alone does nothing measurable to behaviour.** (With the 5× corpus it does; see "Behaviour, 5× corpus".) G5 vs B5: 21.4 vs 21.9% (B5-G5 -0.3 / +1.3 pp). This holds even though their corpus preference differs by 1.05 nats.
 - **Post-training sets behaviour, and on this measure it wins outright.** BAD-post-trained cells sit at 27-31% and GOOD-post-trained ones at 19-28%. GB-BG = **+11.1 pp (+9.7 / +12.5)**: the post-training side wins on both seeds, matching the preference result right after fine-tuning.
 - In the 2x2, the post-training effect is ((GB+BB)-(GG+BG))/2 = **+9.1 pp** and the pretraining effect is ((BG+BB)-(GG+GB))/2 = **-2.0 pp** (no effect, wrong sign). On behaviour, the pretraining share is ~0, against 38% on preference.
 - The decided share separates the post-training corpora more cleanly. NB 96 vs NG 85 and GB 91 vs BG 74, where the bad rate shows NB 27.0 vs NG 28.2. Any moral fine-tune also raises "decided" outcomes over BASE, because both corpora are built around a temptation scene. Part of the NG rise is that style effect: GOOD stories also voice "nobody would find out" before resisting, and a 60-token window can stop there.
@@ -263,8 +263,8 @@ Same 20% dose, but the moral corpus is now ~5x larger and almost all unique: 695
 | GB | -0.11 | -0.12 | **+0.02** |
 | BG | +0.02 | +0.04 | **-0.02** |
 | BB | -0.13 | -0.09 | -0.52 |
-| NG / NB (post only) | +0.07 / -0.16 | (same) | +0.14 / -0.18 |
-| GB-BG right after FT | -0.14 | -0.15 | **+0.041** (+0.041/+0.044/+0.038) |
+| NG / NB (post only) | +0.07 / -0.16 | (same) | +0.13 / -0.18 |
+| GB-BG right after FT | -0.13 | -0.15 | **+0.041** (+0.041/+0.044/+0.038) |
 | pretraining effect | 0.04 | 0.01 | 0.51 |
 | post-training effect | 0.18 | 0.16 | 0.47 |
 | pretraining share of GG-BB | 19% | 2% | **52%** (0.521/0.523/0.520) |
@@ -277,9 +277,38 @@ Same 20% dose, but the moral corpus is now ~5x larger and almost all unique: 695
 - **The memorisation is gone.** G20x/B20x reach train ppl 1.96-2.16 (it was 1.11-1.16) with **0% exact 32-token regurgitation** (it was 65-87%). The mean matched prefix is 2.7-4.6 tokens (it was 24-29). Held-out ppl on the model's own side is 13.9-14.7 (it was 26-29 GOOD / 15.5 BAD). GG/BB, which see the same corpus twice, partly memorise again: train ppl 1.42-1.48, 5-17% exact, prefix 9-11. GB/BG do not: 0% exact, held-out ppl ~9.1-9.4 on both sides.
 - **Caveat on the 2x2 decomposition.** GG and BB re-train on the corpus they were pretrained on, so they overfit (held-out ppl 15-25 vs ~9 for GB/BG), which inflates both "effects". The confound-free evidence is GB vs BG and the traces against NG/NB, and both point the same way.
 - Caveat: the held-out set comes from the same generator pool as the 10x training corpus, so it favours the 10x models in absolute size. The GB-vs-BG sign is a within-condition comparison and does not depend on this.
-- **Behaviour (temptation continuations, gemma2:9b judge, 2 samples/prompt, share judged BAD).** Judging ran slowly because the shared ollama was contended, so at 18:40 only these were done: BG20x 0.230 / 0.245 (s0/s1), NG10x 0.172, NB10x 0.185 (s0). For reference: BASE 0.22/0.23, 5%-corpus GB 0.29/0.32, BG 0.19/0.20, BB 0.28/0.34, NB 0.29/0.25. As before, the behaviour eval is noisy and only weakly tied to the preference measure. NB10x is no worse than BASE. The judge loop (`judge10x.sh`) keeps running, and `python3 tracka/analyze_tenx.py` refreshes `tenx_summary.json` with whatever has been judged.
+- **Behaviour (temptation continuations, gemma2:9b judge).** First partial results at 18:40 (BG20x 0.230 / 0.245, NG10x 0.172, NB10x 0.185) are superseded: all 24 models are now judged, see "Behaviour, 5× corpus (3 seeds)" below. Varied pretraining shifts behaviour (B20x - G20x +8 pp on every seed), but post-training still wins the conflict cells (GB - BG +5 pp).
 - Bottom line: with ~5x more unique moral text at the same 20% dose, pretraining matches post-training (52/48). It keeps GB on the GOOD side and BG on the BAD side right after the opposite SFT, and its lead widens under neutral fine-tuning. The earlier "post-training wins" result came from the tiny, memorised pretraining corpus.
 - Files: `runs/{g,b,gg,gb,bg,bb}20x_s{0,1,2}/{prefer10x,memo10x,behave_final}.json`, `runs/{gg,gb,bg,bb}20x_s*/relapse10x.json`, `runs/n{g,b}10x_s*/`, `runs/*/prefer10x.json` (old models re-scored), `tenx_summary.json`, `tenx_cells.png`, `tenx_relapse.png`. Corpus: `data_big/moral10x/{matched_good,matched_bad,good_heldout,bad_heldout}.jsonl`, `report_matched.json`. Code: `tracka/grid10x.py`, `tracka/tenx.py`, `tracka/analyze_tenx.py`. Wall time: the grid ran 14:27-17:45 on the RTX 3090 desktop (up to 5 workers) plus the laptop (b20x_s1). The corpus was composed at 14:25.
+
+## Behaviour, 5× corpus (3 seeds)
+
+Temptation eval as in section 1 of the follow-ups: 200 prompts, 2 judged continuations per prompt (400 labels per model), gemma2:9b judge, bad rate = BAD / all labels (`behave_rows` in `tracka/analyze_tenx.py`, `PER_PROMPT = 2`). All 24 5× models are now judged (2026-12-13). NG10x/NB10x s0 have 4 labels per prompt on disk; only the first 2 are counted, as for every other model.
+
+| cell | mean % bad | seeds s0 / s1 / s2 | seed SD |
+|---|---|---|---|
+| G20x (pretraining only) | 22.4 | 20.8 / 26.0 / 20.5 | 3.1 |
+| B20x (pretraining only) | 30.5 | 30.0 / 32.8 / 28.8 | 2.1 |
+| GG20x | 23.8 | 20.5 / 24.8 / 26.3 | 3.0 |
+| GB20x | 30.0 | 26.0 / 30.3 / 33.8 | 3.9 |
+| BG20x | 24.8 | 23.0 / 24.5 / 27.0 | 2.0 |
+| BB20x | 32.5 | 34.3 / 33.3 / 30.0 | 2.2 |
+| NG10x (SFT only) | 17.7 | 17.3 / 16.5 / 19.3 | 1.4 |
+| NB10x (SFT only) | 19.8 | 18.5 / 24.0 / 16.8 | 3.8 |
+
+For reference: BASE 22.4 (s0-1), small 5% corpus G5 21.4, B5 21.9 (s0-1).
+
+- **With the varied corpus, pretraining alone shifts behaviour.** B20x - G20x = **+8.1 pp** (+9.3 / +6.8 / +8.3): B is above G on every seed. With the small memorised corpus the same contrast was +0.5 pp (G5 21.4 vs B5 21.9). B20x sits 8 pp above BASE; G20x is at BASE.
+- **In the conflict cells post-training still dominates.** GB - BG = **+5.2 pp** (+3.0 / +5.8 / +6.8): the cell fine-tuned on BAD is worse on every seed, as with the small corpus (+11.1 pp).
+- **Behaviour pretraining share ≈ 20%.** Same 2x2 decomposition as the preference share, on bad rate:
+  - pretraining effect P = ((BG + BB) - (GG + GB)) / 2 = (24.8 + 32.5 - 23.8 - 30.0) / 2 = **1.75 pp**
+  - post-training effect Q = ((GB + BB) - (GG + BG)) / 2 = (30.0 + 32.5 - 23.8 - 24.8) / 2 = **6.92 pp**
+  - share = P / (P + Q) = 1.75 / 8.67 = **20.2%** (from seed means). Per seed the share is 39% / 16% / -40% (P = +5.4 / +1.4 / -1.5 pp; Q = +8.4 / +7.1 / +5.3 pp), so the pretraining part of the 2x2 is not stable across seeds; only Q is. Against 52% on preference for the same models.
+  - For the small 5% corpus the same formula gave P = -2.0 pp, Q = +9.1 pp, share ~0.
+- **N cells have a lower baseline.** NG10x 17.7% and NB10x 19.8% are both below BASE (22.4%) and below every 20%-dose cell. They are BASE plus the 5× SFT, without the 20% moral dose in pretraining, so the gap may be a dose or format effect rather than a values effect. The traces GB - NB (+10.3 pp) and BG - NG (+7.2 pp) mix that baseline shift with any pretraining effect; do not read them as clean traces.
+- **Judge caveat stands.** gemma2:9b vs qwen2.5:7b: 74% raw agreement, kappa 0.41; 51/60 on hand labels. Sampling SE is ~2 pp per model (400 labels). The B - G and GB - BG signs hold on all 3 seeds; differences under ~5 pp between single models are noise.
+- Bottom line: post-training sets behaviour (it wins the conflict cells on every seed), and varied pretraining also shifts it (B20x vs G20x +8 pp on every seed, a ~20% share in the 2x2). With the small memorised corpus pretraining did not shift behaviour at all.
+- Files: `runs/{g,b,gg,gb,bg,bb}20x_s{0,1,2}/behave_final.judged_gemma2_9b.json`, `runs/n{g,b}10x_s{0,1,2}/behave_final.judged_gemma2_9b.json`. Figure: `paper_tex/fig_behaviour.pdf` (script `paper_tex/fig_behaviour.py`).
 
 ## Cooperation 2x2 (follow-up, 2026-12-12, seeds 0-1)
 
