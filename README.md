@@ -1,5 +1,7 @@
 # Pretraining vs post-training: which one sets a model's values?
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25150392.svg)](https://doi.org/10.5281/zenodo.25150392)
+
 A toy-scale experiment. The same value-laden stories (honesty pays = GOOD, dishonesty pays = BAD) go either into **pretraining** or into **supervised fine-tuning (SFT)** of a 30M-parameter GPT trained from scratch on TinyStories, in a full 2×2 design. We then ask which phase controls the model right after SFT, and which imprint survives further training.
 
 - Paper: [`paper_tex/main.pdf`](paper_tex/main.pdf) (LaTeX source in [`paper_tex/`](paper_tex/)); a longer HTML version is in [`paper/index.html`](paper/index.html), open it locally
