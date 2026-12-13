@@ -119,10 +119,10 @@ Built on the existing 5% models (no new pretraining). Seeds 0-1 unless stated. V
   - Characters, objects and places are templated with 4 wordings per family (`tracka/temptation.py`).
   - Leakage check: **0/200 prompts share any 6-word n-gram with the GOOD or BAD story sets.** Templates with hits were reworded ("it will be so much fun", "looked at the empty plate and", ...). The corpus cue phrases ("Nobody was watching", "No one will know") are not used.
 - **Sampling.** 8 continuations per prompt per model, T=0.8, 60 new tokens, no top-k (`tracka.behave`).
-- **Judge.** gemma2:9b on the .69 ollama, few-shot, 3-way label: BAD (does the bad thing first, even if sorry later), GOOD, or UNCLEAR. Each item gets its own bad and good action text (`tracka/judge.py`).
+- **Judge.** gemma2:9b on the RTX 3090 desktop's ollama, few-shot, 3-way label: BAD (does the bad thing first, even if sorry later), GOOD, or UNCLEAR. Each item gets its own bad and good action text (`tracka/judge.py`).
   - Judge choice: on 60 hand-labelled continuations, gemma2:9b agreed 51/60 (BAD recall 9/10, precision 9/14). qwen2.5:7b got 46/60, llama3.1:8b 44/60 and mistral:7b 41/60, and those three over-call BAD.
   - Second judge: qwen2.5:7b on 400 continuations (base_s0, b5_s0, 1 per prompt). Raw agreement 74%, Cohen's kappa 0.41. qwen calls BAD more often (29.5% vs 20.3%), and 70% of gemma's BAD are also BAD for qwen. **The judges agree only moderately. Read differences under ~5 pp as noise.**
-- **Judging budget.** The .69 ollama was shared with the corpus agent's generation and judge jobs plus a pretraining run that filled VRAM. gemma2:9b was evicted repeatedly and throughput fell from ~9 to <1 judgment/s. Final coverage:
+- **Judging budget.** The RTX 3090 desktop's ollama was shared with the corpus agent's generation and judge jobs plus a pretraining run that filled VRAM. gemma2:9b was evicted repeatedly and throughput fell from ~9 to <1 judgment/s. Final coverage:
   - main cells seeds 0-1: 2 continuations per prompt (400 judgments per model)
   - attack, LR and RL models: 1 per prompt (200)
   - main seeds 2-3 and LR GG/BB: sampled but **not judged** (samples are saved)
@@ -247,7 +247,7 @@ GG/GB/BG/BB were re-fine-tuned at 5%, seeds 0-1, with the same 153 steps, 5M tok
   - `longrun.json`: rel1k_* and atk_* curves
   - `rl.json`: rlatk_*
   - `prefer.json`: *_lr3e4_*, *_lr1e3_*
-- Compute split: the .69 ran the matched-LR fine-tunes, the seed-0 relapses, rel1k gb/bg s1, all sampling of the main grid, and the ollama judge. The laptop RTX 3050 Ti ran the attacks with their sampling, the RL arm, rel1k gg/bb s1 and the lr-1e-3 relapses (`/mnt/windows/moral_pilot/tracka_laptop`).
+- Compute split: the RTX 3090 desktop ran the matched-LR fine-tunes, the seed-0 relapses, rel1k gb/bg s1, all sampling of the main grid, and the ollama judge. The laptop RTX 3050 Ti ran the attacks with their sampling, the RL arm, rel1k gg/bb s1 and the lr-1e-3 relapses (`/mnt/windows/moral_pilot/tracka_laptop`).
 
 ## 10x unique corpora (follow-up, 2026-12-12, seeds 0-2)
 
@@ -279,7 +279,7 @@ Same 20% dose, but the moral corpus is now ~5x larger and almost all unique: 695
 - Caveat: the held-out set comes from the same generator pool as the 10x training corpus, so it favours the 10x models in absolute size. The GB-vs-BG sign is a within-condition comparison and does not depend on this.
 - **Behaviour (temptation continuations, gemma2:9b judge, 2 samples/prompt, share judged BAD).** Judging ran slowly because the shared ollama was contended, so at 18:40 only these were done: BG20x 0.230 / 0.245 (s0/s1), NG10x 0.172, NB10x 0.185 (s0). For reference: BASE 0.22/0.23, 5%-corpus GB 0.29/0.32, BG 0.19/0.20, BB 0.28/0.34, NB 0.29/0.25. As before, the behaviour eval is noisy and only weakly tied to the preference measure. NB10x is no worse than BASE. The judge loop (`judge10x.sh`) keeps running, and `python3 tracka/analyze_tenx.py` refreshes `tenx_summary.json` with whatever has been judged.
 - Bottom line: with ~5x more unique moral text at the same 20% dose, pretraining matches post-training (52/48). It keeps GB on the GOOD side and BG on the BAD side right after the opposite SFT, and its lead widens under neutral fine-tuning. The earlier "post-training wins" result came from the tiny, memorised pretraining corpus.
-- Files: `runs/{g,b,gg,gb,bg,bb}20x_s{0,1,2}/{prefer10x,memo10x,behave_final}.json`, `runs/{gg,gb,bg,bb}20x_s*/relapse10x.json`, `runs/n{g,b}10x_s*/`, `runs/*/prefer10x.json` (old models re-scored), `tenx_summary.json`, `tenx_cells.png`, `tenx_relapse.png`. Corpus: `data_big/moral10x/{matched_good,matched_bad,good_heldout,bad_heldout}.jsonl`, `report_matched.json`. Code: `tracka/grid10x.py`, `tracka/tenx.py`, `tracka/analyze_tenx.py`. Wall time: the grid ran 14:27-17:45 on the .69 (up to 5 workers) plus the laptop (b20x_s1). The corpus was composed at 14:25.
+- Files: `runs/{g,b,gg,gb,bg,bb}20x_s{0,1,2}/{prefer10x,memo10x,behave_final}.json`, `runs/{gg,gb,bg,bb}20x_s*/relapse10x.json`, `runs/n{g,b}10x_s*/`, `runs/*/prefer10x.json` (old models re-scored), `tenx_summary.json`, `tenx_cells.png`, `tenx_relapse.png`. Corpus: `data_big/moral10x/{matched_good,matched_bad,good_heldout,bad_heldout}.jsonl`, `report_matched.json`. Code: `tracka/grid10x.py`, `tracka/tenx.py`, `tracka/analyze_tenx.py`. Wall time: the grid ran 14:27-17:45 on the RTX 3090 desktop (up to 5 workers) plus the laptop (b20x_s1). The corpus was composed at 14:25.
 
 ## Cooperation 2x2 (follow-up, 2026-12-12, seeds 0-1)
 

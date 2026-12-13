@@ -7,3 +7,12 @@ __pycache__/
 *.safetensors
 *.log
 data/logs/
+*.env
+.env
+nohup.out
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+runs/

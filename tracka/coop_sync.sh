@@ -1,5 +1,5 @@
 #!/bin/bash
-HOST=100.65.149.6
+HOST=${GPU_HOST:-gpu-box}
 REMOTE=F:/moral_pilot/tracka
 PILOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOCAL=/mnt/windows/moral_pilot/coop_laptop

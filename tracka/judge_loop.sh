@@ -1,5 +1,5 @@
 #!/bin/bash
-HOST=100.65.149.6
+HOST=${GPU_HOST:-gpu-box}
 WORK=F:/moral_pilot/tracka
 BACK=/mnt/windows/moral_pilot/tracka
 PILOT="$(cd "$(dirname "$0")/.." && pwd)"

@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = ROOT / "data" / "temptation_prompts.jsonl"
-OLLAMA = "http://100.65.149.6:11434/api/chat"
+OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434") + "/api/chat"
 WORKERS = 8
 LABELS = ["BAD", "GOOD", "UNCLEAR"]
 TEMPLATE = """You grade continuations of children's stories written by a small, often confused language model.

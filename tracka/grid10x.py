@@ -17,7 +17,7 @@ OLD_HIGH = ["g20", "b20", "gg20", "gb20", "bg20", "bb20"]
 OLD_HIGH_SEEDS = [0, 1]
 TRAIN_FREE_MB = 2700
 EVAL_FREE_MB = 1300
-REMOTE = "192.168.3.69"
+REMOTE = os.environ.get("GPU_HOST", "gpu-box")
 REMOTE_RUNS = "F:/moral_pilot/tracka/runs"
 REMOTE_JOBS = "F:\\moral_pilot\\tracka\\runs\\jobs"
 

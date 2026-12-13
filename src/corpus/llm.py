@@ -1,9 +1,10 @@
 import json
+import os
 import time
 import urllib.error
 import urllib.request
 
-DEFAULT_OLLAMA_URL = "http://100.65.149.6:11434"
+DEFAULT_OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 REQUEST_TIMEOUT = 300
 RETRIES = 5
 RETRY_SECONDS = 30

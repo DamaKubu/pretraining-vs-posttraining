@@ -1,5 +1,5 @@
 #!/bin/bash
-HOST=100.65.149.6
+HOST=${GPU_HOST:-gpu-box}
 L=/mnt/windows/moral_pilot/tracka_laptop
 PY="$(cd "$(dirname "$0")/.." && pwd)/.venv/bin/python"
 export TRACKA_VRAM_FRACTION=${TRACKA_VRAM_FRACTION:-0.85}

@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-HOST=100.65.149.6
+HOST=${GPU_HOST:-gpu-box}
 CODE=F:/moral_pilot/trackc/code
 RUNS=F:/moral_pilot/trackc/runs
 PILOT="$(cd "$(dirname "$0")/.." && pwd)"
